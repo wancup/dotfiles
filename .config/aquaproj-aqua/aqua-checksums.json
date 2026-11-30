@@ -496,23 +496,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/lusingander/stu/v0.7.6/stu-0.7.6-aarch64-apple-darwin.tar.gz",
-      "checksum": "37CCEE93B4F38C0224990674AA0F84410ABFB79E071E94B8B6D9F15C39FAE8F3",
+      "id": "github_release/github.com/lusingander/stu/v0.8.0/stu-0.8.0-aarch64-apple-darwin.tar.gz",
+      "checksum": "6D8E43498C6A601FF62B759B0A5AB59DDAA72B67D05AA0F9D3F6A19019DB94EB",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/lusingander/stu/v0.7.6/stu-0.7.6-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "2A9B498B561E38A4CF686B65C5151064742AEADA8E79AFBEB38DB88F15B978DF",
+      "id": "github_release/github.com/lusingander/stu/v0.8.0/stu-0.8.0-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "97C5AB5473C51D5262A2AF2A03E49A26BA84426A71497737E8A7CD1412DDC32D",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/lusingander/stu/v0.7.6/stu-0.7.6-x86_64-apple-darwin.tar.gz",
-      "checksum": "9797B99D5C82EB976211F4093B9C913A4C16802D3FE3B8D0A27297732C0F24EF",
+      "id": "github_release/github.com/lusingander/stu/v0.8.0/stu-0.8.0-x86_64-apple-darwin.tar.gz",
+      "checksum": "EDF3B55467D3A055545065EA82DE511A424E62576B88796EE14E1B46E3FFB851",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/lusingander/stu/v0.7.6/stu-0.7.6-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "AE608BD9CD39779AB722EBC10978EBD4DBC8AD523C8B0F1E175065CD8F7F1084",
+      "id": "github_release/github.com/lusingander/stu/v0.8.0/stu-0.8.0-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "9C549AFCA78A544602EC0DAEED03CA9B80D1C3FC5401DAD07CCD6BEE938D309A",
       "algorithm": "sha256"
     },
     {
