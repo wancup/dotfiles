@@ -136,23 +136,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ty/0.0.108/ty-aarch64-apple-darwin.tar.gz",
-      "checksum": "647014D7CF95D9638BAD99CE5FCB3A763679EBA23A265134221B34DA402724C6",
+      "id": "github_release/github.com/astral-sh/ty/0.0.109/ty-aarch64-apple-darwin.tar.gz",
+      "checksum": "C369560235777DADD7B6328248C5742A2ED9AA8CD693A6D61C86CEC71F054195",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ty/0.0.108/ty-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "AC199D072D3D5C1CF132BC381F3885384269A6AE6C160A099904EDEB5BB00D03",
+      "id": "github_release/github.com/astral-sh/ty/0.0.109/ty-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "6F23820FEF99672F5A58A62AA1B26F110D39F6B1A23FC3BF897D77F3FC41CAAE",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ty/0.0.108/ty-x86_64-apple-darwin.tar.gz",
-      "checksum": "5C1225A3B8C58B69D4B527C04566A3E6CBE685F33308B524B2AB9C456DC258A6",
+      "id": "github_release/github.com/astral-sh/ty/0.0.109/ty-x86_64-apple-darwin.tar.gz",
+      "checksum": "99DA4317B268388899598260B234B01110F54BF227F421B134E1259F090E8816",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ty/0.0.108/ty-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "C570A85FECA7E39B9F016B5783C012B522A6287049CF82C3AC0E4E7EC6A6D81A",
+      "id": "github_release/github.com/astral-sh/ty/0.0.109/ty-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "F13C865B0A47D0C35C864DB62CF4E7CE4A29AE2A70C90930FE4286F95018FFFD",
       "algorithm": "sha256"
     },
     {
