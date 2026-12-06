@@ -661,23 +661,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rvben/rumdl/v0.3.6/rumdl-v0.3.6-aarch64-apple-darwin.tar.gz",
-      "checksum": "9689D82616A08593FC6203A3D73C8CC9D4663F5745E55B0D7410DE824C451EBD",
+      "id": "github_release/github.com/rvben/rumdl/v0.3.10/rumdl-v0.3.10-aarch64-apple-darwin.tar.gz",
+      "checksum": "CC4980510625D9E676AA54608F0FDB3F50A157B7791CF4CEF64994B11646BBE5",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rvben/rumdl/v0.3.6/rumdl-v0.3.6-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "6C18087963F88F9D7D923D8E77D68B29FC9D12F384BF49790C0213B574B8E84A",
+      "id": "github_release/github.com/rvben/rumdl/v0.3.10/rumdl-v0.3.10-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "94C1CD32B52A44A52346A21661BB869DD2386F226B37C50C4EC7F19DFE1D182C",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rvben/rumdl/v0.3.6/rumdl-v0.3.6-x86_64-apple-darwin.tar.gz",
-      "checksum": "6F6F68999F8E2B77175728B22738888C9297DB35430A21ED89D4A2D8AC2CC1A0",
+      "id": "github_release/github.com/rvben/rumdl/v0.3.10/rumdl-v0.3.10-x86_64-apple-darwin.tar.gz",
+      "checksum": "C454CFB398A05AFD7485B6651040FBC92C1583B2A8C8F4F42B073AEF7C4BC8F1",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rvben/rumdl/v0.3.6/rumdl-v0.3.6-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "A50FE06C5A878B81D617CBF1CB98C3C245EBF7FEF1FB1463345D85922E7E1C32",
+      "id": "github_release/github.com/rvben/rumdl/v0.3.10/rumdl-v0.3.10-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "ECD0A42518CCF38943D5F80DB6E866954B5BD64780D4651EDA1A9C731AE6FDC8",
       "algorithm": "sha256"
     },
     {
