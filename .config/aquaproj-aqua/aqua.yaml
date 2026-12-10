@@ -12,7 +12,7 @@ registries:
     ref: v4.593.0 # renovate: depName=aquaproj/aqua-registry
 packages:
   - name: sharkdp/fd@v10.5.2
-  - name: sharkdp/bat@v0.26.1
+  - name: sharkdp/bat@v0.27.0
   - name: BurntSushi/ripgrep@16.0.0
   - name: jesseduffield/lazygit@v0.67.0
   - name: jqlang/jq@jq-1.8.2
