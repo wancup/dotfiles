@@ -516,23 +516,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/mattn/efm-langserver/v0.0.57/efm-langserver_v0.0.57_darwin_amd64.zip",
-      "checksum": "C3DE994FA89A44FA733DA9A08D31BE1E2D27575C7D7C0D00F430C82378BFCA22",
+      "id": "github_release/github.com/mattn/efm-langserver/v0.0.58/efm-langserver_v0.0.58_darwin_amd64.zip",
+      "checksum": "516002A8E966DB4017CD99185ECCF289DF511DAE9093550318E82057B727771F",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/mattn/efm-langserver/v0.0.57/efm-langserver_v0.0.57_darwin_arm64.zip",
-      "checksum": "7EB4B9EE4D5AF106A539F582801F59461AEF63946F835136E036368E039F49DB",
+      "id": "github_release/github.com/mattn/efm-langserver/v0.0.58/efm-langserver_v0.0.58_darwin_arm64.zip",
+      "checksum": "7402529502DBD04D0D5EA6564033B6C8989D42E038EAEB524DAF78B7C2D4B32D",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/mattn/efm-langserver/v0.0.57/efm-langserver_v0.0.57_linux_amd64.tar.gz",
-      "checksum": "F01A653B5C6C252C23EC19677B040EFF961B8DA784317EE0B8B852245A3999E2",
+      "id": "github_release/github.com/mattn/efm-langserver/v0.0.58/efm-langserver_v0.0.58_linux_amd64.tar.gz",
+      "checksum": "5EF5C478F2BE2CFD2179C2C63CB2F6EDF0C406D6071E71C973A1DF073976141C",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/mattn/efm-langserver/v0.0.57/efm-langserver_v0.0.57_linux_arm64.tar.gz",
-      "checksum": "F10AC39AC66CBE75CB6621B1D155AA479A6C6A58D91D4D0EB124D4DACD37881E",
+      "id": "github_release/github.com/mattn/efm-langserver/v0.0.58/efm-langserver_v0.0.58_linux_arm64.tar.gz",
+      "checksum": "8B548B33499A02A282C105CCAE2C2E011EB77C7DD298BA930D344EE50E07C323",
       "algorithm": "sha256"
     },
     {
