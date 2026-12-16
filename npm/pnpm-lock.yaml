@@ -192,8 +192,8 @@ importers:
         specifier: 1.7.0
         version: 1.7.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1(supports-color@7.2.0))(supports-color@7.2.0)(ws@8.23.1)(zod@3.25.76)
       '@playwright/cli':
-        specifier: 0.1.25
-        version: 0.1.25
+        specifier: 0.1.26
+        version: 0.1.26
       bash-language-server:
         specifier: 5.8.1
         version: 5.8.1
@@ -438,8 +438,8 @@ packages:
   '@one-ini/wasm@0.2.1':
     resolution: {integrity: sha512-TUqERXGNTifZ9y2g3wPxQrw3HpHv/02DsW3D90T9x0hhonrL1ZqpSmNrU2XkoIq0fP1N6gZfVQzy2Fw1ZvGBNg==}
 
-  '@playwright/cli@0.1.25':
-    resolution: {integrity: sha512-v1qjq3/ssK2lf9z/+Cu0gHGXm2uDgAQwq5fWPCBM1SxkJqcB0FOyvbbsTrpPn4j4WJey8bLTYT4tEB8o4FbwBw==}
+  '@playwright/cli@0.1.26':
+    resolution: {integrity: sha512-8MtcuWmPapsavTuDiT1Es1f4IQmxKPUoUIhyutUjVNfz2hSoB6xti9PV8TLqV8qw2QH0STv+4MbS75AF4shBCA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1462,13 +1462,13 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.66.0-alpha-2026-11-18:
-    resolution: {integrity: sha512-VQ60tKPjqhf/3tHJGKuQ8Qn6e28Ziorhpmh4DGBZThgQp5geZeyKmuoJF2o/OwQBs5K7LNkhxNbOclBoAicqPg==}
+  playwright-core@1.66.0-alpha-2026-12-10:
+    resolution: {integrity: sha512-JnQGegGauejK4UDCnAP1R9VtT9Mh5Rwl9g9G1DSyAk9Q/s+eAu9I2H70NHFZJBc8Hrhy+LbDcjjJcCI97FqJEg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.66.0-alpha-2026-11-18:
-    resolution: {integrity: sha512-otQ+PFujQwUSpcLjoZ1zocwpEEF/5WhsBKaOuZeRhJ3ifjyRJJskKeosaw55WYdJzwlmfugK7OMX/tey1ExhWQ==}
+  playwright@1.66.0-alpha-2026-12-10:
+    resolution: {integrity: sha512-J//mXAazQEU+R/cloHKRHp+a+mSvwJ8NhLu27kVqi2ZIxsZhBCyqRA6zRZanecqC3jV5BMhjAkYrRA6U6V+BtQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -2365,10 +2365,10 @@ snapshots:
 
   '@one-ini/wasm@0.2.1': {}
 
-  '@playwright/cli@0.1.25':
+  '@playwright/cli@0.1.26':
     dependencies:
-      playwright: 1.66.0-alpha-2026-11-18
-      playwright-core: 1.66.0-alpha-2026-11-18
+      playwright: 1.66.0-alpha-2026-12-10
+      playwright-core: 1.66.0-alpha-2026-12-10
 
   '@pnpm/config.env-replace@1.1.0': {}
 
@@ -3323,11 +3323,11 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.66.0-alpha-2026-11-18: {}
+  playwright-core@1.66.0-alpha-2026-12-10: {}
 
-  playwright@1.66.0-alpha-2026-11-18:
+  playwright@1.66.0-alpha-2026-12-10:
     dependencies:
-      playwright-core: 1.66.0-alpha-2026-11-18
+      playwright-core: 1.66.0-alpha-2026-12-10
 
   prettier@3.10.1: {}
 
