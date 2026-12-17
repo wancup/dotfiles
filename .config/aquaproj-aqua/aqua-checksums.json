@@ -916,23 +916,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/watchexec/watchexec/v2.8.0/watchexec-2.8.0-aarch64-apple-darwin.tar.xz",
-      "checksum": "8DA8BDBFB8568138616A082C05A87224E08D5CB2994FEB956426291CF0C6FE10",
+      "id": "github_release/github.com/watchexec/watchexec/v2.9.1/watchexec-2.9.1-aarch64-apple-darwin.tar.xz",
+      "checksum": "9AEB8297F52D7ABB2F65FCD202FE7EA69DE59FD1FE9F66352BA38D5DC93E5EB5",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/watchexec/watchexec/v2.8.0/watchexec-2.8.0-aarch64-unknown-linux-musl.tar.xz",
-      "checksum": "3961878B21E3C1729279322F4007DD5BBF0032110FBCB5E7B983946A9CEB3BF6",
+      "id": "github_release/github.com/watchexec/watchexec/v2.9.1/watchexec-2.9.1-aarch64-unknown-linux-musl.tar.xz",
+      "checksum": "C03F68F2E810FFB5FE775779D3FD9F984955872C72CEE983B5FE4C8AB2015420",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/watchexec/watchexec/v2.8.0/watchexec-2.8.0-x86_64-apple-darwin.tar.xz",
-      "checksum": "B7F694AD19C1CF168388F3295A5E825425F7DAC5CD27CFFD2D89A51ED4AB0F22",
+      "id": "github_release/github.com/watchexec/watchexec/v2.9.1/watchexec-2.9.1-x86_64-apple-darwin.tar.xz",
+      "checksum": "59D1698B9393C1596638DAFBB52F01EE18FC4CA7845040E449E2473363041B8E",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/watchexec/watchexec/v2.8.0/watchexec-2.8.0-x86_64-unknown-linux-musl.tar.xz",
-      "checksum": "35EA667CBE4BC96C23BA2A1F46C94C46BC385B67165E3BF621C0E7E4959AA99B",
+      "id": "github_release/github.com/watchexec/watchexec/v2.9.1/watchexec-2.9.1-x86_64-unknown-linux-musl.tar.xz",
+      "checksum": "6F453D071770F175EAE3114A43003B7D339831A72C14CFC35C05A149F07655C3",
       "algorithm": "sha256"
     },
     {
