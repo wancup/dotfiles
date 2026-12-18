@@ -30,7 +30,7 @@ packages:
   - name: sharkdp/pastel@v0.12.0
   - name: dalance/procs@v0.14.12
   - name: sxyazi/yazi@v26.9.1
-  - name: watchexec/watchexec@v2.8.0
+  - name: watchexec/watchexec@v2.9.1
   - name: zaghaghi/openapi-tui@0.10.2
   - name: dprint/dprint@0.66.3
   - name: astral-sh/ruff@0.17.7
