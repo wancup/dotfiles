@@ -261,23 +261,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/dprint/dprint/0.67.0/dprint-aarch64-apple-darwin.zip",
-      "checksum": "7694CBB6675F1DD0367F3FBF61341DC55525AAA7A0A9C2F877DAC0E49E0217AC",
+      "id": "github_release/github.com/dprint/dprint/0.67.1/dprint-aarch64-apple-darwin.zip",
+      "checksum": "49FF75BCAF8060FE291B9B10CB96CCF1E1AACAAF91E3A6C532A37620B0EF3DBA",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/dprint/dprint/0.67.0/dprint-aarch64-unknown-linux-musl.zip",
-      "checksum": "7D34C5992133D5A7F9C02081A558699BAE73A845641364250889FC1A86551C2F",
+      "id": "github_release/github.com/dprint/dprint/0.67.1/dprint-aarch64-unknown-linux-musl.zip",
+      "checksum": "5A6E9839D32578C2E723D847408343CA887C6C9795C7421B39384F9FE239112C",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/dprint/dprint/0.67.0/dprint-x86_64-apple-darwin.zip",
-      "checksum": "E747BD593BAD2306E41677739ED67EDDB1FBC84FF46365402EAA441C63E7E96A",
+      "id": "github_release/github.com/dprint/dprint/0.67.1/dprint-x86_64-apple-darwin.zip",
+      "checksum": "21E7FF13F76FD3655713705A5DBFD188B9BC45F998A274093C4F38E774C7E1B7",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/dprint/dprint/0.67.0/dprint-x86_64-unknown-linux-musl.zip",
-      "checksum": "FE61D159FCAE0357D3CEB604006E2FBC18D6F202AEB9A5515427F382994FFB80",
+      "id": "github_release/github.com/dprint/dprint/0.67.1/dprint-x86_64-unknown-linux-musl.zip",
+      "checksum": "A93BCC0748DBCBED274D123BBBEE415247E06A118157963E54E069588CA8BBB0",
       "algorithm": "sha256"
     },
     {
