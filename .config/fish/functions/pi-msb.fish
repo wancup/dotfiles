@@ -15,7 +15,10 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
         end
 
         set -l vm_dotfiles /mnt/pi-msb/dotfiles
-        set -l create_options --name "$name" --pull never --quiet \
+        set -l create_options --name "$name" \
+            --pull never \
+            --idle-timeout 60m \
+            --quiet \
             --mount-dir "$root:$root:rw" \
             --mount-dir "$dotfiles:$vm_dotfiles:ro" \
             --mount-dir "$dotfiles/.pi/agent:$vm_dotfiles/.pi/agent:rw"
