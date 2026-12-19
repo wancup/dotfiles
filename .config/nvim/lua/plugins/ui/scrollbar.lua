@@ -5,26 +5,25 @@ return {
 		{ "<leader>us", "<cmd>ScrollbarToggle<cr>", desc = "[U]I [S]crollbar Toggle" },
 	},
 	opts = {
-		hide_if_all_visible = true,
-		handle = {
-			blend = 10,
-			color = "#323232",
+		scrollbar = {
+			hide_if_all_visible = true,
+			thumb = {
+				blend = 10,
+				highlight = { bg = "#323232" },
+			},
 		},
 		marks = {
 			Cursor = {
-				color = "#666666",
+				highlight = { fg = "#666666" },
 			},
 			GitDelete = {
 				text = ".",
 				highlight = "GitSignsChange",
 			},
 		},
-		handlers = {
+		providers = {
 			cursor = false,
 			gitsigns = true,
 		},
 	},
-	init = function()
-		vim.g.scrollbar_v2_notice = false
-	end,
 }
