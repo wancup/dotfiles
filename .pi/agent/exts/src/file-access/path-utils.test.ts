@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import { homedir } from "node:os";
 import { describe, it } from "node:test";
-import {
-  expandPath,
-  extractPathsFromCommand,
-  isForbiddenFile,
-  isOutsideDirectory,
-  normalizePath,
-} from "./path-utils.ts";
+import { expandPath, extractPathsFromCommand, isForbiddenFile, normalizePath } from "./path-utils.ts";
 
 describe("normalizePath", () => {
   it("@ プレフィックスを除去する", () => {
@@ -64,32 +58,6 @@ describe("isForbiddenFile", () => {
 
   it(".envrc は禁止しない", () => {
     assert.equal(isForbiddenFile("/project/.envrc"), false);
-  });
-});
-
-describe("isOutsideDirectory", () => {
-  it("基準ディレクトリ内のパスはfalseを返す", () => {
-    assert.equal(isOutsideDirectory("/project/src/index.ts", "/project"), false);
-  });
-
-  it("基準ディレクトリ自体はfalseを返す", () => {
-    assert.equal(isOutsideDirectory("/project", "/project"), false);
-  });
-
-  it("基準ディレクトリ外のパスはtrueを返す", () => {
-    assert.equal(isOutsideDirectory("/other/file.ts", "/project"), true);
-  });
-
-  it("基準ディレクトリがスラッシュ付きでも正しく判定する", () => {
-    assert.equal(isOutsideDirectory("/project/src/index.ts", "/project/"), false);
-  });
-
-  it("プレフィックスが一致するだけの別ディレクトリは外部と判定する", () => {
-    assert.equal(isOutsideDirectory("/project-other/file.ts", "/project"), true);
-  });
-
-  it("**始まりのグロブパスはtrueを返す", () => {
-    assert.equal(isOutsideDirectory("**/*.ts", "/project"), true);
   });
 });
 

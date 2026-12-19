@@ -1,6 +1,5 @@
-import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, resolve } from "node:path";
+import { basename } from "node:path";
 
 const FORBIDDEN_BASENAME_PATTERNS = [
   /^\.env(\..*)?$/, // .env, .env.local, .env.production, etc.
@@ -25,21 +24,6 @@ export function isForbiddenFile(absolutePath: string): boolean {
   const name = basename(absolutePath);
   if (FORBIDDEN_BASENAME_PATTERNS.some((p) => p.test(name))) return true;
   return FORBIDDEN_PATH_PATTERNS.some((p) => p.test(absolutePath));
-}
-
-export function isOutsideDirectory(absolutePath: string, baseDirectory: string): boolean {
-  const directoryPrefix = baseDirectory.endsWith("/") ? baseDirectory : baseDirectory + "/";
-  return !absolutePath.startsWith(directoryPrefix) && absolutePath !== baseDirectory;
-}
-
-export function isGlobalSkillPath(absolutePath: string): boolean {
-  const globalSkillsDir = resolve(homedir(), ".agents/skills");
-  try {
-    const resolvedSkillsDir = realpathSync(globalSkillsDir);
-    return !isOutsideDirectory(absolutePath, globalSkillsDir) || !isOutsideDirectory(absolutePath, resolvedSkillsDir);
-  } catch {
-    return false;
-  }
 }
 
 function looksLikePath(token: string): boolean {
