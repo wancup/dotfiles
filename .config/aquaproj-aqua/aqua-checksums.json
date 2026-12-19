@@ -656,23 +656,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rust-lang/rust-analyzer/2025-12-29/rust-analyzer-aarch64-apple-darwin.gz",
-      "checksum": "323C223EC89F3B821ED996EC2761E3545B9A1007B04A32DC12E67109159B8A7C",
+      "id": "github_release/github.com/rust-lang/rust-analyzer/2026-12-14/rust-analyzer-aarch64-apple-darwin.gz",
+      "checksum": "EE92F8DC78D46B0E8929D18DA8184F40F6E839C009A7BC1B64A3D4AD00EE9E4F",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rust-lang/rust-analyzer/2025-12-29/rust-analyzer-aarch64-unknown-linux-gnu.gz",
-      "checksum": "27139CDEFD87A7059276C005300746BE4C4663E2476227A42F87F82DB70E4178",
+      "id": "github_release/github.com/rust-lang/rust-analyzer/2026-12-14/rust-analyzer-aarch64-unknown-linux-gnu.gz",
+      "checksum": "F09F3E77C07F928B9DC8D56589FB33104F8FE0A4C2A7EA8CF3984D33F3F34058",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rust-lang/rust-analyzer/2025-12-29/rust-analyzer-x86_64-apple-darwin.gz",
-      "checksum": "A674112A0D193E56C98175A7560E57F3145661BC56192AE41CD92634D73C0D1A",
+      "id": "github_release/github.com/rust-lang/rust-analyzer/2026-12-14/rust-analyzer-x86_64-apple-darwin.gz",
+      "checksum": "558F50537C3852CA9F911C08FBC9252DEF05AEDFA45F9C0AD641E93B4EAB04DB",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/rust-lang/rust-analyzer/2025-12-29/rust-analyzer-x86_64-unknown-linux-gnu.gz",
-      "checksum": "6C373E0B5C234A6018440FC302340EFD5A9A1081DCC72B7527EAB2ACA806E9C7",
+      "id": "github_release/github.com/rust-lang/rust-analyzer/2026-12-14/rust-analyzer-x86_64-unknown-linux-gnu.gz",
+      "checksum": "44C2436C03CC11C5D937BCB6724F7AF28EE82912BC8DFD40D93D552B4F683584",
       "algorithm": "sha256"
     },
     {
