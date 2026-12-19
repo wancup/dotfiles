@@ -281,23 +281,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/fallow-rs/fallow/v3.57.0/fallow-aarch64-apple-darwin.tar.gz",
-      "checksum": "B50D9A0CF0012DF3BE1C9CFC24933B29BB591C5A992211AC606AA7869915347A",
+      "id": "github_release/github.com/fallow-rs/fallow/v3.58.0/fallow-aarch64-apple-darwin.tar.gz",
+      "checksum": "74AC24D84B25B3C03705FD30707A41A1B0690EF1F6A8390379D859C2B48E6F1D",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/fallow-rs/fallow/v3.57.0/fallow-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "BDFBAF95C2C0E14D55083E414691449144E772A77F3A09C502D4090717276FE3",
+      "id": "github_release/github.com/fallow-rs/fallow/v3.58.0/fallow-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "4D8E0F44490F9D4FB9DAF544CEAF290C85B36BC44110D6076C527FA319234893",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/fallow-rs/fallow/v3.57.0/fallow-x86_64-apple-darwin.tar.gz",
-      "checksum": "642C0E06C4C18A7EBF202C89B4E6832397F3207CC795F0CA28BB213E5A8A4616",
+      "id": "github_release/github.com/fallow-rs/fallow/v3.58.0/fallow-x86_64-apple-darwin.tar.gz",
+      "checksum": "F85EB9A252B102E0EF400C1142C642F9F8CB68FE44D92DCA7222CE23571A3101",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/fallow-rs/fallow/v3.57.0/fallow-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "848587663C6E0806D56A4043457FC1C1F2B94685EB073F6C2DE3EAC027FABFB7",
+      "id": "github_release/github.com/fallow-rs/fallow/v3.58.0/fallow-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "BE2381FB6A8BDC3DFB3ED1A5CA8BC819D2944DE60869FCE97DB0C24510C8EDB5",
       "algorithm": "sha256"
     },
     {
