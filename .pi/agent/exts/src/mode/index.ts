@@ -52,7 +52,7 @@ export default function modeExtension(pi: ExtensionAPI): void {
       };
     }
 
-    notifyStatus("waiting");
+    notifyStatus("waiting", ctx.mode);
     const choice = await ctx.ui.select(
       describeMutationRequest(event.input.path),
       [...PERMISSION_CHOICES],

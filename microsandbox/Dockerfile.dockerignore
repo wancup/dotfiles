@@ -1,0 +1,10 @@
+# Allowlist: never send credentials, sessions, .git or host node_modules to the builder.
+**
+!.config/
+!.config/aquaproj-aqua/
+!.config/aquaproj-aqua/aqua.yaml
+!.config/aquaproj-aqua/aqua-checksums.json
+!npm/
+!npm/package.json
+!npm/pnpm-lock.yaml
+!npm/pnpm-workspace.yaml

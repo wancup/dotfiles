@@ -3,7 +3,6 @@ set -o errexit
 
 brew install aqua
 brew install fish
-brew install imagemagick
 
 if [ "$(uname)" = 'Darwin' ]; then
   brew install wezterm

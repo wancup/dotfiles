@@ -21,6 +21,21 @@
       "algorithm": "sha256"
     },
     {
+      "id": "github_release/github.com/ImageMagick/ImageMagick/7.1.2-38/ImageMagick-7.1.2-38-portable-Q16-HDRI-linux-arm64.tar.xz",
+      "checksum": "E5980600CD7758D06DB659FAA3072CD1304FEC102E8F1325B2BF355EC471E57E",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/ImageMagick/ImageMagick/7.1.2-38/ImageMagick-7.1.2-38-portable-Q16-HDRI-linux-x64.tar.xz",
+      "checksum": "A9BE9E5CFFDDB10D037EFA72929CC2F165D01D40EFCEB783855493EFF307EBCD",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/ImageMagick/ImageMagick/7.1.2-38/ImageMagick-7.1.2-38-portable-Q16-HDRI-macos-arm64.tar.xz",
+      "checksum": "E7BCDE9FC52C46C9E18880A0CE57B00D5970B54AD5190D2725FCAB338B7038B5",
+      "algorithm": "sha256"
+    },
+    {
       "id": "github_release/github.com/JohnnyMorganz/StyLua/v2.7.0/stylua-linux-aarch64.zip",
       "checksum": "C5E4B625C4B2C64BA12B43E3AD762C379C8D61610E144500C29A35547EB83C32",
       "algorithm": "sha256"
@@ -813,6 +828,21 @@
     {
       "id": "github_release/github.com/static-web-server/static-web-server/v2.44.3/static-web-server-v2.44.3-x86_64-unknown-linux-musl.tar.gz",
       "checksum": "D97A9C74BE2E547C80669BCF797C1254FB3D4BAC92600967081DC60F594CE30A",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/superradcompany/microsandbox/v0.8.6/microsandbox-darwin-aarch64.tar.gz",
+      "checksum": "A90BAE3A2708DC8CD0C400BCCBAA0D701DDDFD878658489C6E18C11991E223C9",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/superradcompany/microsandbox/v0.8.6/microsandbox-linux-aarch64.tar.gz",
+      "checksum": "3FE6A7B7330F87BA09D1010207A5EC9A1280C9629C4062950C1DE2B310F92091",
+      "algorithm": "sha256"
+    },
+    {
+      "id": "github_release/github.com/superradcompany/microsandbox/v0.8.6/microsandbox-linux-x86_64.tar.gz",
+      "checksum": "10E2FCF3B43A873D002D2AECB30C3ED1FE9A595FF3968DF99598F04D7AA6FB76",
       "algorithm": "sha256"
     },
     {

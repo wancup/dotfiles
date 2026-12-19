@@ -42,7 +42,7 @@ export default function(pi: ExtensionAPI) {
         return { block: true, reason: `カレントディレクトリ外のファイルへのアクセスがブロックされました: ${filePath}` };
       }
 
-      notifyStatus("waiting");
+      notifyStatus("waiting", ctx.mode);
       const choice = await ctx.ui.select(
         `カレントディレクトリ外へのアクセス\n\n`
           + `${toolName} が CWD 外のファイルにアクセスしようとしています:\n\n`

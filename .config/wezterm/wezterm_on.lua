@@ -19,6 +19,17 @@ local tab_colors = {
 	},
 }
 
+wezterm.on("user-var-changed", function(_, pane, name, value)
+	if name ~= "PI_MSB_STATUS" or (value ~= "waiting" and value ~= "finish") then
+		return
+	end
+
+	local tab = pane:tab()
+	if tab then
+		tab:set_title("status:" .. value)
+	end
+end)
+
 wezterm.on("format-tab-title", function(tab, _, _, _, _, _)
 	local color = tab_colors.dimmed
 	local is_status_updating = string.find(tab.tab_title, "^status:") ~= nil

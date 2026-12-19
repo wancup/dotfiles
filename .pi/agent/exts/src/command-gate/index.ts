@@ -63,7 +63,7 @@ export default function(pi: ExtensionAPI) {
     const columns = resolveTerminalColumns(ctx.mode, process.stdout.columns);
     const prompt = buildPermissionPrompt(command, review, columns);
 
-    notifyStatus("waiting");
+    notifyStatus("waiting", ctx.mode);
     const choice = await ctx.ui.select(prompt, [...PERMISSION_CHOICES]);
 
     if (choice === "セッション中は常に許可") {

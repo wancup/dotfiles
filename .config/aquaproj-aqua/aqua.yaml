@@ -64,3 +64,5 @@ packages:
   - name: LuaLS/lua-language-server@3.19.4
   - name: golang.org/x/tools/gopls@v0.25.0
   - name: suzuki-shunsuke/ghalint@v1.6.0
+  - name: superradcompany/microsandbox@v0.8.6
+  - name: ImageMagick/ImageMagick@7.1.2-38

@@ -8,10 +8,11 @@
 
 ```sh
 mkdir ~/.config
-sh brew.sh
+bash brew.sh
 aqua i -a -l
-sh install.sh
+bash install.sh
 ya pkg install
+bash microsandbox/build.sh
 ```
 
 ### Windows(WSL)
