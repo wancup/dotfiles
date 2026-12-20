@@ -6,6 +6,7 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
 
     set -l sandboxes (command msb --local list --quiet); or return $status
     set -l running (command msb --local list --quiet --running); or return $status
+
     if not contains -- "$name" $sandboxes
         set -l dotfiles (path resolve (path dirname (status filename))/../../..)
         set -l image pi-msb:local
@@ -19,6 +20,7 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
             --pull never \
             --idle-timeout 60m \
             --quiet \
+            --secret 'GH_TOKEN:headers=authorization@api.github.com' \
             --mount-dir "$root:$root:rw" \
             --mount-dir "$dotfiles:$vm_dotfiles:ro" \
             --mount-dir "$dotfiles/.pi/agent:$vm_dotfiles/.pi/agent:rw"
@@ -26,9 +28,11 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
             set -l git_dir (command git rev-parse --path-format=absolute --git-common-dir); or return $status
             set -a create_options --mount-dir "$git_dir:$git_dir:rw"
         end
-        command msb --local create $create_options "$image"; or return $status
+        set -l gh_token (__pi_msb_gh_token); or return $status
+        GH_TOKEN="$gh_token" command msb --local create $create_options "$image"; or return $status
     else if not contains -- "$name" $running
-        command msb --local start --quiet "$name"; or return $status
+        set -l gh_token (__pi_msb_gh_token); or return $status
+        GH_TOKEN="$gh_token" command msb --local start --quiet "$name"; or return $status
     end
 
     set -l exec_options --quiet --workdir "$cwd"
@@ -38,4 +42,8 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
         set -a exec_options --stream
     end
     command msb --local exec $exec_options "$name" -- pi $argv
+end
+
+function __pi_msb_gh_token
+    command gh auth token --hostname github.com
 end
