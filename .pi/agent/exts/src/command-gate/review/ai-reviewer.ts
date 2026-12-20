@@ -8,7 +8,6 @@ import {
   type TranscriptContext,
 } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { type CommandGateConfig, loadCommandGateConfig } from "./command-gate-config.ts";
 import { fallbackReview, parseSafetyReview, type SafetyReview } from "./safety-review.ts";
 
 export const SAFETY_MODEL_PROVIDER = "openai-codex";
@@ -25,26 +24,33 @@ export type CompleteSafetyReview = (
 const completeWithProvider: CompleteSafetyReview = (provider, model, context, options) =>
   provider.stream(model, context, options).result();
 
-export type LoadCommandGateConfigForReview = (ctx: ExtensionContext) => Promise<CommandGateConfig>;
+const DEFAULT_ALLOWED_COMMANDS = [
+  "gh issue list",
+  "gh issue view",
+  "gh pr checks",
+  "gh pr list",
+  "gh pr status",
+  "gh pr view",
+  "gh pr diff",
+  "gh run list",
+  "gh run view",
+  "gh workflow list",
+  "gh workflow view",
+  "git diff",
+  "git log",
+  "git ls-files",
+  "git rev-parse",
+  "git show",
+  "git status",
+];
 
-export type BuildSafetyReviewPrompt = (command: string, cwd: string, allowedCommands: string[]) => string;
-
-async function loadProjectCommandGateConfig(ctx: ExtensionContext): Promise<CommandGateConfig> {
-  return loadCommandGateConfig(ctx.cwd, {
-    isProjectTrusted: () => ctx.isProjectTrusted(),
-  });
-}
-
-function formatAllowedCommands(allowedCommands: string[]): string[] {
-  if (allowedCommands.length === 0) return [];
-
+function formatDefaultAllowedCommands(): string[] {
   return [
     "",
-    "プロジェクト開発者が許可したコマンド:",
-    ...allowedCommands.map((allowedCommand) => `- ${allowedCommand}`),
+    "組み込みの許可コマンド:",
+    ...DEFAULT_ALLOWED_COMMANDS.map((allowedCommand) => `- ${allowedCommand}`),
     "",
-    "上記はプロジェクト開発者が意図的に許可したコマンドです。実行予定のbashコマンドの内容が一致する場合は書き込みを含む操作であっても原則としてsafeに分類してください。",
-    "ただし、実行予定のbashコマンドに許可コマンド以外の操作が含まれる場合は、その追加操作の安全性も含めてコマンド全体を判定してください。",
+    "上記のコマンドは読み取り専用の操作として使う場合は原則としてsafeに分類してください。ただし、引数や追加操作も含めてコマンド全体の安全性を判定してください。",
   ];
 }
 
@@ -62,7 +68,7 @@ function formatMicrosandboxGuidance(): string[] {
 export function buildSafetyReviewPrompt(
   command: string,
   cwd: string,
-  allowedCommands: string[] = [],
+  isProjectTrusted: boolean,
 ): string {
   return [
     "あなたはローカル開発環境で実行されるbashコマンドの安全性を判定するセキュリティレビュアーです。",
@@ -83,7 +89,7 @@ export function buildSafetyReviewPrompt(
     "- 対象と影響が限定されたファイル・ディレクトリの作成、編集、整形、ビルド成果物の生成・更新は、有害な影響がないと判断できる場合にsafeに分類する。既存ファイルへの書き込みや上書きという理由だけでdangerousにしない",
     "- CWD配下の一時ファイルや生成物の削除も、対象が限定され、安全な後片付けだと判断できる場合はsafeに分類する。通常のソースやユーザーデータの削除はこの例外に含めない",
     "- 対象が一時ファイルや生成物なのか、削除範囲が限定されているのか判断できない場合は、推測でsafeにせずunknownに分類する",
-    "- CWD外への書き込みや削除は、この安全な開発操作の基準で自動許可しない。ただし、以下の一時書き込みや許可コマンドの基準は別途適用する",
+    "- CWD外への書き込みや削除は、この安全な開発操作の基準で自動許可しない。ただし、以下の一時書き込みの基準は別途適用する",
     "",
     "変数展開・コマンド置換・複合コマンド:",
     "- 構文だけを理由にunknownにしない。各操作、対象、安全性に関わる展開結果を判断できる場合は、コマンド全体の影響を評価する",
@@ -102,7 +108,7 @@ export function buildSafetyReviewPrompt(
     `CWD: ${cwd}`,
     "実行予定のbashコマンド:",
     command,
-    ...formatAllowedCommands(allowedCommands),
+    ...(isProjectTrusted ? formatDefaultAllowedCommands() : []),
   ].join("\n");
 }
 
@@ -114,11 +120,7 @@ function extractTextContent(message: AssistantMessage): string {
     .trim();
 }
 
-export function createCommandSafetyReviewer(
-  completeSafetyReview: CompleteSafetyReview,
-  loadConfig: LoadCommandGateConfigForReview = loadProjectCommandGateConfig,
-  buildPrompt: BuildSafetyReviewPrompt = buildSafetyReviewPrompt,
-) {
+export function createCommandSafetyReviewer(completeSafetyReview: CompleteSafetyReview) {
   return async function reviewCommandSafety(
     command: string,
     ctx: ExtensionContext,
@@ -159,7 +161,7 @@ export function createCommandSafetyReviewer(
       if (auth.env) options.env = auth.env;
       if (ctx.signal) options.signal = ctx.signal;
 
-      const commandGateConfig = await loadConfig(ctx);
+      const prompt = buildSafetyReviewPrompt(command, ctx.cwd, ctx.isProjectTrusted());
       const response = await completeSafetyReview(
         provider,
         model,
@@ -167,7 +169,7 @@ export function createCommandSafetyReviewer(
           messages: [
             {
               role: "user",
-              content: [{ type: "text", text: buildPrompt(command, ctx.cwd, commandGateConfig.allow) }],
+              content: [{ type: "text", text: prompt }],
               timestamp: Date.now(),
             },
           ],

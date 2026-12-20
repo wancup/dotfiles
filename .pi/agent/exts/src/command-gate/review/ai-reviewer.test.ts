@@ -10,7 +10,6 @@ import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  type BuildSafetyReviewPrompt,
   buildSafetyReviewPrompt,
   type CompleteSafetyReview,
   createCommandSafetyReviewer,
@@ -70,12 +69,11 @@ function context(options?: {
   provider?: Provider | null;
   auth?: Awaited<ReturnType<ExtensionContext["modelRegistry"]["getApiKeyAndHeaders"]>>;
   signal?: AbortSignal;
-  trusted?: boolean;
 }): ExtensionContext {
   return {
     cwd: "/repo",
     signal: options?.signal,
-    isProjectTrusted: () => options?.trusted ?? false,
+    isProjectTrusted: () => false,
     modelRegistry: {
       find(provider: string, modelId: string) {
         if (provider === SAFETY_MODEL_PROVIDER && modelId === SAFETY_MODEL_ID) {
@@ -97,7 +95,7 @@ function context(options?: {
 describe("buildSafetyReviewPrompt", () => {
   it("通常起動時はコマンドとCWDを含め、サンドボックス向けの基準は追加しない", (t) => {
     t.mock.property(process, "env", { ...process.env, PI_EXECUTION_ENV: undefined });
-    const prompt = buildSafetyReviewPrompt("ls -la", "/repo");
+    const prompt = buildSafetyReviewPrompt("ls -la", "/repo", false);
 
     assert.match(prompt, /CWD: \/repo/);
     assert.match(prompt, /ls -la/);
@@ -106,16 +104,15 @@ describe("buildSafetyReviewPrompt", () => {
 
   it("Microsandbox内ではVM内に閉じた操作とホスト共有データを区別するよう指示する", (t) => {
     t.mock.property(process, "env", { ...process.env, PI_EXECUTION_ENV: "microsandbox" });
-    const prompt = buildSafetyReviewPrompt("pnpm test", "/repo");
+    const prompt = buildSafetyReviewPrompt("pnpm test", "/repo", false);
 
     assert.match(prompt, /MicrosandboxのVM内/);
   });
 
-  it("許可コマンドをプロンプトに含める", () => {
-    const prompt = buildSafetyReviewPrompt("pnpm test", "/repo", ["pnpm test", "pnpm typecheck"]);
+  it("信頼済みプロジェクトでは組み込みの許可コマンドをプロンプトに含める", () => {
+    const prompt = buildSafetyReviewPrompt("ls -la", "/repo", true);
 
-    assert.match(prompt, /pnpm test/);
-    assert.match(prompt, /pnpm typecheck/);
+    assert.match(prompt, /^- git status$/m);
   });
 });
 
@@ -156,33 +153,6 @@ describe("createCommandSafetyReviewer", () => {
     assert.deepEqual(receivedOptions?.headers, { "x-test": "1" });
     assert.deepEqual(receivedOptions?.env, { HTTPS_PROXY: "https://proxy.example.com" });
     assert.match(JSON.stringify(receivedContext), /ls -la/);
-  });
-
-  it("読み込んだ許可コマンドをプロンプトビルダーに渡す", async () => {
-    let receivedContext: TranscriptContext | undefined;
-    let receivedPromptInput: Parameters<BuildSafetyReviewPrompt> | undefined;
-    const complete: CompleteSafetyReview = async (_provider, _model, requestContext) => {
-      receivedContext = requestContext;
-      return assistantMessage(
-        "{\"classification\":\"safe\",\"commandDescription\":\"テストを実行します。\",\"classificationReason\":\"プロンプトビルダーに渡された情報で判定します。\"}",
-      );
-    };
-    const buildPrompt: BuildSafetyReviewPrompt = (...args) => {
-      receivedPromptInput = args;
-      return "安全性判定プロンプト";
-    };
-
-    await createCommandSafetyReviewer(
-      complete,
-      async (ctx) => {
-        assert.equal(ctx.cwd, "/repo");
-        return { allow: ["pnpm test"] };
-      },
-      buildPrompt,
-    )("pnpm test", context({ foundModel: model }));
-
-    assert.deepEqual(receivedPromptInput, ["pnpm test", "/repo", ["pnpm test"]]);
-    assert.deepEqual(receivedContext?.messages[0]?.content, [{ type: "text", text: "安全性判定プロンプト" }]);
   });
 
   it("モデルが見つからない場合はunknownにする", async () => {
