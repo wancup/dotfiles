@@ -1,8 +1,11 @@
 function pi-msb -d 'Run pi in the microsandbox VM for the current project'
     set -l cwd (pwd -P)
     set -l root (command git rev-parse --show-toplevel 2>/dev/null); or set root "$cwd"
-    set -l root_id (printf '%s' "$root" | shasum -a 256 | string sub --length 12); or return $status
-    set -l name (path basename -- "$root")-$root_id
+    set -l name (path basename -- "$root")
+    if test "$cwd" != "$root"
+        set -l relative_cwd (string replace -- "$root" '' "$cwd" | string trim --left --chars / | string replace --all -- / -)
+        set name "$name"__"$relative_cwd"
+    end
 
     set -l sandboxes (command msb --local list --quiet); or return $status
     set -l running (command msb --local list --quiet --running); or return $status
