@@ -5,10 +5,11 @@ const FORBIDDEN_BASENAME_PATTERNS = [
   /^\.env(\..*)?$/, // .env, .env.local, .env.production, etc.
   /^\.netrc$/,
   /^\.npmrc$/, // npm auth tokens
+  /^(?:auth|models)\.json$/,
 ];
 
 const FORBIDDEN_PATH_PATTERNS = [
-  /\.ssh\//,
+  /(?:^|\/)\.(?:ssh|git|gnupg|aws)(?:\/|$)/,
   /keys\//,
 ];
 

@@ -42,8 +42,15 @@ describe("isForbiddenFile", () => {
     "/project/.env.production",
     "/home/user/.netrc",
     "/home/user/.npmrc",
+    "/home/user/.ssh",
     "/home/user/.ssh/id_rsa",
     "/home/user/.keys/secret.pem",
+    "/home/user/.gnupg/private-keys-v1.d/key",
+    "/home/user/.aws/credentials",
+    "/project/.git",
+    "/project/.git/config",
+    "/project/.pi/agent/auth.json",
+    "/project/.pi/agent/models.json",
   ];
 
   for (const path of forbiddenPaths) {
@@ -58,6 +65,14 @@ describe("isForbiddenFile", () => {
 
   it(".envrc は禁止しない", () => {
     assert.equal(isForbiddenFile("/project/.envrc"), false);
+  });
+
+  it("Git管理領域に含まれない.gitignoreは許可する", () => {
+    assert.equal(isForbiddenFile("/project/.gitignore"), false);
+  });
+
+  it("保護ファイル名を一部に含む別名は許可する", () => {
+    assert.equal(isForbiddenFile("/project/auth.json.example"), false);
   });
 });
 
