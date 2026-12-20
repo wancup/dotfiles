@@ -571,18 +571,18 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/ollama/ollama/v0.40.22/ollama-darwin.tgz",
-      "checksum": "52D17A0E4611B998C30AAB437361A93503E0A9D0C9DC89E8F7EEC21794AAA042",
+      "id": "github_release/github.com/ollama/ollama/v0.40.23/ollama-darwin.tgz",
+      "checksum": "DB9A87F4340AB65A2231D728F15A44CB63532C6882994DC3BDB16469E53093ED",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/ollama/ollama/v0.40.22/ollama-linux-amd64.tar.zst",
-      "checksum": "6145FF43FF5238AD5FF4DDEC271F45AB87E6F068DD6BE8C288B95417E78C4BC2",
+      "id": "github_release/github.com/ollama/ollama/v0.40.23/ollama-linux-amd64.tar.zst",
+      "checksum": "FBF188459B018A528CFAC8B6B0C084BF090999A4D68E7508D74CC714B30B5963",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/ollama/ollama/v0.40.22/ollama-linux-arm64.tar.zst",
-      "checksum": "4BB660AF9BFC4314F88EE6645860B95C261BE56A1C8EAF1614CC97330DBAAD1A",
+      "id": "github_release/github.com/ollama/ollama/v0.40.23/ollama-linux-arm64.tar.zst",
+      "checksum": "8E390D3BC05F75E48EEDC23F26D169DE84F820C121C05E63F33CE34E296502A9",
       "algorithm": "sha256"
     },
     {
