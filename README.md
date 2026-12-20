@@ -20,3 +20,14 @@ bash microsandbox/build.sh
 1. Install WSL2 with Debian
 2. Install fonts manually
 3. Copy WezTerm config to Windows .config directory
+
+### Local env vars
+
+```sh
+touch $XDG_CONFIG_HOME/fish/conf.d/env.fish
+```
+
+```fish
+set -gx SIDEKICK_CLI_NAME pi-msb
+set -gx PI_MSB_SIGNING_KEY_PATH ~/.ssh/[signing-key]
+```

@@ -7,6 +7,10 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
         set name "$name"__"$relative_cwd"
     end
 
+    set -l signing_socket "$XDG_STATE_HOME/pi-msb/signing-agent.sock"
+    set -l signing_port 41822
+    set -l vm_signing_socket /run/pi-msb-signing.sock
+    set -l signing_key (__pi_msb_prepare_signing_agent "$signing_socket"); or return $status
     set -l sandboxes (command msb --local list --quiet); or return $status
     set -l running (command msb --local list --quiet --running); or return $status
 
@@ -24,6 +28,7 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
             --idle-timeout 60m \
             --quiet \
             --secret 'GH_TOKEN:headers=authorization@api.github.com' \
+            --vsock "$signing_socket:$signing_port" \
             --mount-dir "$root:$root:rw" \
             --mount-dir "$dotfiles:$vm_dotfiles:ro" \
             --mount-dir "$dotfiles/.pi/agent:$vm_dotfiles/.pi/agent:rw"
@@ -33,18 +38,68 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
         end
         set -l gh_token (__pi_msb_gh_token); or return $status
         GH_TOKEN="$gh_token" command msb --local create $create_options "$image"; or return $status
+        __pi_msb_start_signing_relay "$name" "$vm_signing_socket" "$signing_port"; or return $status
+        __pi_msb_set_git_identity "$name"; or return $status
     else if not contains -- "$name" $running
         set -l gh_token (__pi_msb_gh_token); or return $status
         GH_TOKEN="$gh_token" command msb --local start --quiet "$name"; or return $status
+        __pi_msb_start_signing_relay "$name" "$vm_signing_socket" "$signing_port"; or return $status
     end
 
-    set -l exec_options --quiet --workdir "$cwd"
+    set -l exec_options --quiet \
+        --workdir "$cwd" \
+        --env "SSH_AUTH_SOCK=$vm_signing_socket" \
+        --env GIT_CONFIG_COUNT=3 \
+        --env GIT_CONFIG_KEY_0=commit.gpgsign --env GIT_CONFIG_VALUE_0=true \
+        --env GIT_CONFIG_KEY_1=gpg.format --env GIT_CONFIG_VALUE_1=ssh \
+        --env GIT_CONFIG_KEY_2=user.signingkey --env "GIT_CONFIG_VALUE_2=key::$signing_key"
     if isatty stdin; and isatty stdout
         set -a exec_options --tty --env "TERM=$TERM"
     else
         set -a exec_options --stream
     end
     command msb --local exec $exec_options "$name" -- pi $argv
+end
+
+function __pi_msb_prepare_signing_agent --argument-names signing_socket
+    set -lx SSH_AUTH_SOCK "$signing_socket"
+    set -l signing_keys (command ssh-add -L 2>/dev/null)
+    set -l agent_status $status
+    if test $agent_status -ne 0
+        if test -z "$PI_MSB_SIGNING_KEY_PATH"
+            printf 'pi-msb: set PI_MSB_SIGNING_KEY_PATH to the host private signing key\n' >&2
+            return 1
+        end
+        # ssh-add exits with 2 when it cannot contact the agent.
+        if test $agent_status -eq 2
+            command mkdir -p -m 700 (path dirname -- "$signing_socket"); or return $status
+            command ssh-agent -a "$signing_socket" >/dev/null; or return $status
+        end
+        command ssh-add -k -- "$PI_MSB_SIGNING_KEY_PATH" >&2; or return $status
+        set signing_keys (command ssh-add -L); or return $status
+    end
+    if test (count $signing_keys) -ne 1
+        printf 'pi-msb: the signing agent at %s must contain exactly one key\n' "$signing_socket" >&2
+        return 1
+    end
+    printf '%s\n' "$signing_keys"
+end
+
+function __pi_msb_start_signing_relay --argument-names name vm_signing_socket signing_port
+    command msb --local exec \
+        --quiet \
+        --detach \
+        --no-stdin "$name" -- socat "UNIX-LISTEN:$vm_signing_socket,unlink-early,fork,mode=0600" "VSOCK-CONNECT:2:$signing_port" >/dev/null
+end
+
+function __pi_msb_set_git_identity --argument-names name
+    for key in user.name user.email
+        set -l value (command git config --get "$key"); or continue
+        command msb --local exec \
+            --quiet \
+            --no-stdin "$name" -- git config --file /root/.gitconfig -- "$key" "$value"; or return $status
+    end
+    return 0
 end
 
 function __pi_msb_gh_token
