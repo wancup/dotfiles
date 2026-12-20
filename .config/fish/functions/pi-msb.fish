@@ -48,6 +48,7 @@ function pi-msb -d 'Run pi in the microsandbox VM for the current project'
 
     set -l exec_options --quiet \
         --workdir "$cwd" \
+        --env PI_EXECUTION_ENV=microsandbox \
         --env "SSH_AUTH_SOCK=$vm_signing_socket" \
         --env GIT_CONFIG_COUNT=3 \
         --env GIT_CONFIG_KEY_0=commit.gpgsign --env GIT_CONFIG_VALUE_0=true \

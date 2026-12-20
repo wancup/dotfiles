@@ -48,6 +48,17 @@ function formatAllowedCommands(allowedCommands: string[]): string[] {
   ];
 }
 
+function formatMicrosandboxGuidance(): string[] {
+  if (process.env.PI_EXECUTION_ENV !== "microsandbox") return [];
+
+  return [
+    "実行環境: MicrosandboxのVM内",
+    "- 対象と影響がVM内に閉じると判断でき、一時ファイル、キャッシュ、生成物だけを作成・更新・削除する操作は、CWD外であっても、ほかに安全性の懸念がなければsafeに分類する",
+    "- プロジェクト、設定、Gitの管理領域などはホストからマウントされている場合がある。VM内という理由だけで、共有データの破壊的な変更、秘密情報の取り扱い、外部サービスへの変更をsafeにしない。安全性に関わる影響が不明な場合はunknownに分類する",
+    "",
+  ];
+}
+
 export function buildSafetyReviewPrompt(
   command: string,
   cwd: string,
@@ -81,6 +92,7 @@ export function buildSafetyReviewPrompt(
     "一時ディレクトリへの書き込み:",
     "- `/tmp/`またはCWD直下の`.__tmp/`におけるファイルやディレクトリの作成、書き込み、上書きは、ほかに危険な操作を含まない限りsafeに分類する",
     "",
+    ...formatMicrosandboxGuidance(),
     "必ずJSONだけを返してください。Markdownやコードフェンスは不要です。",
     "commandDescriptionにはコマンド自体が何をするかだけを書き、分類理由は含めないでください。",
     "classificationReasonにはその分類にした判断根拠だけを書き、コマンド説明は繰り返さないでください。",

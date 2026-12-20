@@ -95,11 +95,20 @@ function context(options?: {
 }
 
 describe("buildSafetyReviewPrompt", () => {
-  it("コマンドとCWDを含み、3分類のJSON形式と安全な開発操作の基準を指示する", () => {
+  it("通常起動時はコマンドとCWDを含め、サンドボックス向けの基準は追加しない", (t) => {
+    t.mock.property(process, "env", { ...process.env, PI_EXECUTION_ENV: undefined });
     const prompt = buildSafetyReviewPrompt("ls -la", "/repo");
 
     assert.match(prompt, /CWD: \/repo/);
     assert.match(prompt, /ls -la/);
+    assert.doesNotMatch(prompt, /Microsandbox/);
+  });
+
+  it("Microsandbox内ではVM内に閉じた操作とホスト共有データを区別するよう指示する", (t) => {
+    t.mock.property(process, "env", { ...process.env, PI_EXECUTION_ENV: "microsandbox" });
+    const prompt = buildSafetyReviewPrompt("pnpm test", "/repo");
+
+    assert.match(prompt, /MicrosandboxのVM内/);
   });
 
   it("許可コマンドをプロンプトに含める", () => {
