@@ -79,11 +79,8 @@ return {
 		},
 		cli = {
 			tools = {
-				-- Keep pi from matching pi-msb sessions.
-				pi = { is_proc = [[\%(^\|\s\|/\)pi\%(\s\|$\)]] },
-				["pi-msb"] = {
-					cmd = { "fish", "-c", "pi-msb $argv", "--" },
-					is_proc = [[\%(^\|\s\|/\)pi-msb\%(\s\|$\)]],
+				["dev-msb-pi"] = {
+					cmd = { "fish", "-c", "dev-msb pi $argv", "--" },
 					resume = { "--resume" },
 					continue = { "--continue" },
 					native_scroll = false,

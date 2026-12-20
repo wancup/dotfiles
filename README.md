@@ -28,6 +28,6 @@ touch $XDG_CONFIG_HOME/fish/conf.d/env.fish
 ```
 
 ```fish
-set -gx SIDEKICK_CLI_NAME pi-msb
-set -gx PI_MSB_SIGNING_KEY_PATH ~/.ssh/[signing-key]
+set -gx SIDEKICK_CLI_NAME dev-msb-pi
+set -gx DEV_MSB_SIGNING_KEY_PATH ~/.ssh/[signing-key]
 ```

@@ -13,15 +13,15 @@ RUN curl -fsSLo /usr/local/bin/aqua-installer https://raw.githubusercontent.com/
     && chmod +x /usr/local/bin/aqua-installer \
     && /usr/local/bin/aqua-installer
 
-COPY .config/aquaproj-aqua/ /mnt/pi-msb/dotfiles/.config/aquaproj-aqua/
+COPY .config/aquaproj-aqua/ /mnt/dev-msb/dotfiles/.config/aquaproj-aqua/
 RUN for name in .agents .claude .config .pi .vimrc .zshrc; do \
-        ln -s "/mnt/pi-msb/dotfiles/$name" "$HOME/$name" || exit 1; \
+        ln -s "/mnt/dev-msb/dotfiles/$name" "$HOME/$name" || exit 1; \
     done \
     && aqua install --all --only-link \
     && aqua install --all fd rg
 
-WORKDIR /opt/pi-msb/npm
+WORKDIR /opt/dev-msb/npm
 COPY npm/package.json npm/pnpm-lock.yaml npm/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
-ENV PATH="/opt/pi-msb/npm/node_modules/.bin:${PATH}"
+ENV PATH="/opt/dev-msb/npm/node_modules/.bin:${PATH}"
 CMD ["/bin/bash"]

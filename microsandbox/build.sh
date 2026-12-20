@@ -4,4 +4,4 @@ cd "$(dirname "$0")/.."
 docker build --provenance=false \
     -f microsandbox/Dockerfile \
     --output type=oci,dest=- . \
-    | msb load --tag pi-msb:local
+    | msb load --tag dev-msb:local
