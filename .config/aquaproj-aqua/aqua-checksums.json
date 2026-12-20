@@ -811,23 +811,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.3/static-web-server-v2.44.3-aarch64-apple-darwin.tar.gz",
-      "checksum": "23221B2DBD5F0E89FEE8C614DEB7995EAF81448A67E067F4ADEADFFF4FE292B4",
+      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.4/static-web-server-v2.44.4-aarch64-apple-darwin.tar.gz",
+      "checksum": "DFC6FBA3150146D075F90D064E0814779E8E57BAF0D01809B95B799D1622EDA1",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.3/static-web-server-v2.44.3-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "92122A4006E2D7C8DFD6525809FE266E220C7A047C98739566506614F0F16EDD",
+      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.4/static-web-server-v2.44.4-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "9A83CAC3E44CA536C33AFB60E70D24ADFCEA409A443A9C984BDB90AE87B87BF6",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.3/static-web-server-v2.44.3-x86_64-apple-darwin.tar.gz",
-      "checksum": "0DB04B0F885F7329FF229533D6D3BA300527E97FD81205D6BF5BD5CE9E1C7870",
+      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.4/static-web-server-v2.44.4-x86_64-apple-darwin.tar.gz",
+      "checksum": "A2F8588F17D0F67E97E7EDBAEF88CCEEC3B3CC1A59AFE95A8FF065EDF36E4982",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.3/static-web-server-v2.44.3-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "D97A9C74BE2E547C80669BCF797C1254FB3D4BAC92600967081DC60F594CE30A",
+      "id": "github_release/github.com/static-web-server/static-web-server/v2.44.4/static-web-server-v2.44.4-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "96B70FBE509F5F1DAF02CD641248DF8D0B9301D998B4D26A650D799FFF1CB740",
       "algorithm": "sha256"
     },
     {
