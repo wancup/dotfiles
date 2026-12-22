@@ -1,22 +1,15 @@
-import type {
-  Api,
-  AssistantMessage,
-  Model,
-  OpenAICodexResponsesOptions,
-  Provider,
-  TranscriptContext,
-} from "@earendil-works/pi-ai";
+import type { Api, AssistantMessage, Model, ToolCall } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildSafetyReviewPrompt,
-  type CompleteSafetyReview,
-  createCommandSafetyReviewer,
+  reviewCommandSafety,
   SAFETY_MODEL_API,
   SAFETY_MODEL_ID,
   SAFETY_MODEL_PROVIDER,
 } from "./ai-reviewer.ts";
+import { type SafetyReview, SafetyReviewSchema } from "./safety-review.ts";
 
 const model: Model<typeof SAFETY_MODEL_API> = {
   id: SAFETY_MODEL_ID,
@@ -36,12 +29,23 @@ const model: Model<typeof SAFETY_MODEL_API> = {
   maxTokens: 4096,
 };
 
-const safetyProvider = { id: SAFETY_MODEL_PROVIDER } as Provider;
+const safeReview = {
+  classification: "safe",
+  commandDescription: "一覧を表示します。",
+  classificationReason: "読み取り専用の操作です。",
+} satisfies SafetyReview;
 
-function assistantMessage(text: string): AssistantMessage {
+function toolCall(overrides: Partial<ToolCall> = {}): ToolCall {
+  return { type: "toolCall", id: "call-1", name: "report_safety_review", arguments: safeReview, ...overrides };
+}
+
+function assistantMessage(
+  content: AssistantMessage["content"],
+  stopReason: AssistantMessage["stopReason"] = "toolUse",
+): AssistantMessage {
   return {
     role: "assistant",
-    content: [{ type: "text", text }],
+    content,
     api: model.api,
     provider: model.provider,
     model: model.id,
@@ -59,37 +63,27 @@ function assistantMessage(text: string): AssistantMessage {
         total: 0,
       },
     },
-    stopReason: "stop",
+    stopReason,
     timestamp: Date.now(),
   };
 }
 
-function context(options?: {
+function context(options: {
   foundModel?: Model<Api>;
-  provider?: Provider | null;
-  auth?: Awaited<ReturnType<ExtensionContext["modelRegistry"]["getApiKeyAndHeaders"]>>;
   signal?: AbortSignal;
-}): ExtensionContext {
+  complete?: ExtensionContext["modelRegistry"]["complete"];
+} = {}): Parameters<typeof reviewCommandSafety>[1] {
   return {
     cwd: "/repo",
-    signal: options?.signal,
+    signal: options.signal,
     isProjectTrusted: () => false,
     modelRegistry: {
-      find(provider: string, modelId: string) {
-        if (provider === SAFETY_MODEL_PROVIDER && modelId === SAFETY_MODEL_ID) {
-          return options?.foundModel;
-        }
-        return undefined;
-      },
-      getProvider(providerId: string) {
-        if (providerId !== SAFETY_MODEL_PROVIDER || options?.provider === null) return undefined;
-        return options?.provider ?? safetyProvider;
-      },
-      async getApiKeyAndHeaders() {
-        return options?.auth ?? { ok: true, apiKey: "test-key" };
+      complete: options.complete ?? (async () => assert.fail("モデルは呼び出されないはずです。")),
+      find(provider, modelId) {
+        return provider === SAFETY_MODEL_PROVIDER && modelId === SAFETY_MODEL_ID ? options.foundModel : undefined;
       },
     },
-  } as unknown as ExtensionContext;
+  };
 }
 
 describe("buildSafetyReviewPrompt", () => {
@@ -116,50 +110,37 @@ describe("buildSafetyReviewPrompt", () => {
   });
 });
 
-describe("createCommandSafetyReviewer", () => {
-  it("モデル応答をSafetyReviewとして返す", async () => {
-    let receivedProvider: Provider | undefined;
-    let receivedContext: TranscriptContext | undefined;
-    let receivedOptions: OpenAICodexResponsesOptions | undefined;
-    const complete: CompleteSafetyReview = async (provider, _model, requestContext, options) => {
-      receivedProvider = provider;
-      receivedContext = requestContext;
-      receivedOptions = options;
-      return assistantMessage(
-        "{\"classification\":\"safe\",\"commandDescription\":\"一覧を表示します。\",\"classificationReason\":\"読み取り専用の操作です。\"}",
-      );
-    };
-
-    const review = await createCommandSafetyReviewer(complete)(
-      "ls -la",
-      context({
-        foundModel: model,
-        auth: {
-          ok: true,
-          apiKey: "test-key",
-          headers: { "x-test": "1" },
-          env: { HTTPS_PROXY: "https://proxy.example.com" },
-        },
-      }),
+describe("reviewCommandSafety", () => {
+  it("判定ツールを指定してPiのレジストリーを呼び、ツール引数をSafetyReviewとして返す", async (t) => {
+    const complete = t.mock.fn<ExtensionContext["modelRegistry"]["complete"]>(async () =>
+      assistantMessage([toolCall()])
     );
+    const { signal } = new AbortController();
 
-    assert.deepEqual(review, {
-      classification: "safe",
-      commandDescription: "一覧を表示します。",
-      classificationReason: "読み取り専用の操作です。",
+    const review = await reviewCommandSafety("ls -la", context({ foundModel: model, complete, signal }));
+
+    assert.deepEqual(review, safeReview);
+    assert.equal(complete.mock.callCount(), 1);
+    const call = complete.mock.calls[0];
+    assert.ok(call);
+    const [requestModel, requestContext, options] = call.arguments;
+    assert.equal(requestModel, model);
+    assert.match(JSON.stringify(requestContext.messages), /ls -la/);
+    assert.equal(requestContext.tools?.length, 1);
+    assert.equal(requestContext.tools[0]?.name, "report_safety_review");
+    assert.equal(requestContext.tools[0]?.parameters, SafetyReviewSchema);
+    assert.deepEqual(requestContext.tools[0]?.constrainedSampling, { type: "json_schema", strict: "prefer" });
+    assert.deepEqual(options, {
+      maxTokens: 800,
+      timeoutMs: 30_000,
+      reasoningEffort: "low",
+      toolChoice: "required",
+      signal,
     });
-    assert.equal(receivedProvider, safetyProvider);
-    assert.equal(receivedOptions?.apiKey, "test-key");
-    assert.deepEqual(receivedOptions?.headers, { "x-test": "1" });
-    assert.deepEqual(receivedOptions?.env, { HTTPS_PROXY: "https://proxy.example.com" });
-    assert.match(JSON.stringify(receivedContext), /ls -la/);
   });
 
   it("モデルが見つからない場合はunknownにする", async () => {
-    const review = await createCommandSafetyReviewer(async () => assistantMessage("{}"))(
-      "ls",
-      context(),
-    );
+    const review = await reviewCommandSafety("ls", context());
 
     assert.equal(review.classification, "unknown");
     assert.match(review.classificationReason, /モデル.*見つかりません/);
@@ -167,51 +148,48 @@ describe("createCommandSafetyReviewer", () => {
 
   it("モデルのAPIが想定と異なる場合はunknownにする", async () => {
     const mismatchedModel: Model<Api> = { ...model, api: "openai-responses" };
-    const review = await createCommandSafetyReviewer(async () => assistantMessage("{}"))(
-      "ls",
-      context({ foundModel: mismatchedModel }),
-    );
+    const review = await reviewCommandSafety("ls", context({ foundModel: mismatchedModel }));
 
     assert.equal(review.classification, "unknown");
     assert.match(review.classificationReason, /API.*openai-codex-responses/);
   });
 
-  it("プロバイダーが見つからない場合はunknownにする", async () => {
-    const review = await createCommandSafetyReviewer(async () => assistantMessage("{}"))(
-      "ls",
-      context({ foundModel: model, provider: null }),
-    );
-
-    assert.equal(review.classification, "unknown");
-    assert.match(review.classificationReason, /プロバイダー.*見つかりません/);
-  });
-
-  it("APIキーがない場合はunknownにする", async () => {
-    const review = await createCommandSafetyReviewer(async () => assistantMessage("{}"))(
-      "ls",
-      context({ foundModel: model, auth: { ok: true } }),
-    );
+  it("Piが返した認証エラーを根拠にしてunknownにする", async () => {
+    const complete = async () => ({ ...assistantMessage([], "error"), errorMessage: "APIキーがありません。" });
+    const review = await reviewCommandSafety("ls", context({ foundModel: model, complete }));
 
     assert.equal(review.classification, "unknown");
     assert.match(review.classificationReason, /APIキー/);
   });
 
-  it("モデル呼び出しが失敗した場合はunknownにする", async () => {
-    const review = await createCommandSafetyReviewer(async () => {
+  it("モデル呼び出しが例外を投げた場合はunknownにする", async () => {
+    const complete = async () => {
       throw new Error("network error");
-    })("ls", context({ foundModel: model }));
+    };
+    const review = await reviewCommandSafety("ls", context({ foundModel: model, complete }));
 
     assert.equal(review.classification, "unknown");
     assert.match(review.classificationReason, /network error/);
   });
 
-  it("モデル応答が空の場合はunknownにする", async () => {
-    const review = await createCommandSafetyReviewer(async () => assistantMessage(""))(
-      "ls",
-      context({ foundModel: model }),
-    );
+  const invalidResponses = [
+    ["テキストで判定が返された場合", assistantMessage([{ type: "text", text: JSON.stringify(safeReview) }], "stop")],
+    ["ツール呼び出しがない場合", assistantMessage([])],
+    ["判定ツールが複数呼ばれた場合", assistantMessage([toolCall(), toolCall({ id: "call-2" })])],
+    ["別のツールが呼ばれた場合", assistantMessage([toolCall({ name: "other_tool" })])],
+    ["別の名前空間のツールが呼ばれた場合", assistantMessage([toolCall({ namespace: "other_namespace" })])],
+    ["ツール引数の解析エラーがある場合", assistantMessage([toolCall({ argumentsError: "invalid JSON" })])],
+    ["ツール引数がスキーマに合わない場合", assistantMessage([toolCall({ arguments: { classification: "safe" } })])],
+    ["出力上限で応答が途切れた場合", assistantMessage([toolCall()], "length")],
+    ["応答がキャンセルされた場合", assistantMessage([toolCall()], "aborted")],
+  ] as const;
 
-    assert.equal(review.classification, "unknown");
-    assert.match(review.classificationReason, /空の応答/);
-  });
+  for (const [testName, response] of invalidResponses) {
+    it(`${testName}はunknownにする`, async () => {
+      const complete = async () => response;
+      const review = await reviewCommandSafety("ls", context({ foundModel: model, complete }));
+
+      assert.equal(review.classification, "unknown");
+    });
+  }
 });

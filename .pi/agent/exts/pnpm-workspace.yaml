@@ -1,6 +1,9 @@
 minimumReleaseAge: 4320
 blockExoticSubdeps: true
 trustPolicy: "no-downgrade"
+# Pi provides TypeBox at runtime; expose its copy for standalone tests and type checking.
+publicHoistPattern:
+  - typebox
 allowBuilds:
   "@google/genai": false
   esbuild: false

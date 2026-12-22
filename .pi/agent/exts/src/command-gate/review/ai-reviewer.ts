@@ -1,28 +1,21 @@
-import {
-  type AssistantMessage,
-  hasApi,
-  type Model,
-  normalizeContext,
-  type OpenAICodexResponsesOptions,
-  type Provider,
-  type TranscriptContext,
-} from "@earendil-works/pi-ai";
+import { hasApi, type OpenAICodexResponsesOptions, type Tool } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { fallbackReview, parseSafetyReview, type SafetyReview } from "./safety-review.ts";
+import { fallbackReview, type SafetyReview, SafetyReviewSchema, validateSafetyReview } from "./safety-review.ts";
 
 export const SAFETY_MODEL_PROVIDER = "openai-codex";
 export const SAFETY_MODEL_ID = "gpt-6-luna";
 export const SAFETY_MODEL_API = "openai-codex-responses";
 
-export type CompleteSafetyReview = (
-  provider: Provider,
-  model: Model<typeof SAFETY_MODEL_API>,
-  context: TranscriptContext,
-  options: OpenAICodexResponsesOptions,
-) => Promise<AssistantMessage>;
+type SafetyReviewContext = Pick<ExtensionContext, "cwd" | "signal" | "isProjectTrusted"> & {
+  modelRegistry: Pick<ExtensionContext["modelRegistry"], "find" | "complete">;
+};
 
-const completeWithProvider: CompleteSafetyReview = (provider, model, context, options) =>
-  provider.stream(model, context, options).result();
+const safetyReviewTool = {
+  name: "report_safety_review",
+  description: "bashコマンドの安全性判定を返す。コマンドは実行しない。",
+  parameters: SafetyReviewSchema,
+  constrainedSampling: { type: "json_schema", strict: "prefer" },
+} satisfies Tool;
 
 const DEFAULT_ALLOWED_COMMANDS = [
   "gh issue list",
@@ -99,11 +92,7 @@ export function buildSafetyReviewPrompt(
     "- `/tmp/`またはCWD直下の`.__tmp/`におけるファイルやディレクトリの作成、書き込み、上書きは、ほかに危険な操作を含まない限りsafeに分類する",
     "",
     ...formatMicrosandboxGuidance(),
-    "必ずJSONだけを返してください。Markdownやコードフェンスは不要です。",
-    "commandDescriptionにはコマンド自体が何をするかだけを書き、分類理由は含めないでください。",
-    "classificationReasonにはその分類にした判断根拠だけを書き、コマンド説明は繰り返さないでください。",
-    "形式:",
-    "{\"classification\":\"safe|dangerous|unknown\",\"commandDescription\":\"コマンド自体が何をするかを日本語で簡潔に説明\",\"classificationReason\":\"その分類にした判断根拠を日本語で簡潔に説明\"}",
+    `判定結果は${safetyReviewTool.name}を1回だけ呼び出して返してください。`,
     "",
     `CWD: ${cwd}`,
     "実行予定のbashコマンド:",
@@ -112,82 +101,62 @@ export function buildSafetyReviewPrompt(
   ].join("\n");
 }
 
-function extractTextContent(message: AssistantMessage): string {
-  return message.content
-    .filter((content): content is { type: "text"; text: string } => content.type === "text")
-    .map((content) => content.text)
-    .join("\n")
-    .trim();
+function failedReview(reason: string): SafetyReview {
+  return fallbackReview(`安全性判定モデルの呼び出しに失敗しました: ${reason}`);
 }
 
-export function createCommandSafetyReviewer(completeSafetyReview: CompleteSafetyReview) {
-  return async function reviewCommandSafety(
-    command: string,
-    ctx: ExtensionContext,
-  ): Promise<SafetyReview> {
-    const model = ctx.modelRegistry.find(SAFETY_MODEL_PROVIDER, SAFETY_MODEL_ID);
-    if (!model) {
-      return fallbackReview(`安全性判定モデル ${SAFETY_MODEL_PROVIDER}/${SAFETY_MODEL_ID} が見つかりませんでした。`);
+export async function reviewCommandSafety(command: string, ctx: SafetyReviewContext): Promise<SafetyReview> {
+  const model = ctx.modelRegistry.find(SAFETY_MODEL_PROVIDER, SAFETY_MODEL_ID);
+  if (!model) {
+    return fallbackReview(`安全性判定モデル ${SAFETY_MODEL_PROVIDER}/${SAFETY_MODEL_ID} が見つかりませんでした。`);
+  }
+
+  if (!hasApi(model, SAFETY_MODEL_API)) {
+    return fallbackReview(
+      `安全性判定モデル ${SAFETY_MODEL_PROVIDER}/${SAFETY_MODEL_ID} のAPIが${SAFETY_MODEL_API}ではありませんでした: ${model.api}`,
+    );
+  }
+
+  try {
+    const options: OpenAICodexResponsesOptions = {
+      maxTokens: 800,
+      timeoutMs: 30_000,
+      reasoningEffort: "low",
+      toolChoice: "required",
+    };
+    if (ctx.signal) options.signal = ctx.signal;
+
+    const prompt = buildSafetyReviewPrompt(command, ctx.cwd, ctx.isProjectTrusted());
+    const response = await ctx.modelRegistry.complete(
+      model,
+      {
+        tools: [safetyReviewTool],
+        messages: [
+          {
+            role: "user",
+            content: [{ type: "text", text: prompt }],
+            timestamp: Date.now(),
+          },
+        ],
+      },
+      options,
+    );
+
+    if (response.stopReason === "error") {
+      return failedReview(response.errorMessage ?? "原因不明");
     }
 
-    if (!hasApi(model, SAFETY_MODEL_API)) {
-      return fallbackReview(
-        `安全性判定モデル ${SAFETY_MODEL_PROVIDER}/${SAFETY_MODEL_ID} のAPIが${SAFETY_MODEL_API}ではありませんでした: ${model.api}`,
-      );
+    const calls = response.content.filter((content) => content.type === "toolCall");
+    const [call] = calls;
+    if (
+      response.stopReason !== "toolUse" || calls.length !== 1 || call?.name !== safetyReviewTool.name
+      || call.namespace !== undefined || call.argumentsError !== undefined
+    ) {
+      return fallbackReview("安全性判定モデルから有効な判定を1件取得できませんでした。");
     }
 
-    const provider = ctx.modelRegistry.getProvider(model.provider);
-    if (!provider) {
-      return fallbackReview(`安全性判定プロバイダー ${model.provider} が見つかりませんでした。`);
-    }
-
-    const auth = await ctx.modelRegistry.getApiKeyAndHeaders(model);
-    if (!auth.ok) {
-      return fallbackReview(`安全性判定モデルの認証情報を取得できませんでした: ${auth.error}`);
-    }
-
-    if (!auth.apiKey) {
-      return fallbackReview(`安全性判定モデル ${SAFETY_MODEL_PROVIDER}/${SAFETY_MODEL_ID} のAPIキーがありません。`);
-    }
-
-    try {
-      const options: OpenAICodexResponsesOptions = {
-        apiKey: auth.apiKey,
-        maxTokens: 800,
-        timeoutMs: 30_000,
-        reasoningEffort: "low",
-      };
-      if (auth.headers) options.headers = auth.headers;
-      if (auth.env) options.env = auth.env;
-      if (ctx.signal) options.signal = ctx.signal;
-
-      const prompt = buildSafetyReviewPrompt(command, ctx.cwd, ctx.isProjectTrusted());
-      const response = await completeSafetyReview(
-        provider,
-        model,
-        normalizeContext({
-          messages: [
-            {
-              role: "user",
-              content: [{ type: "text", text: prompt }],
-              timestamp: Date.now(),
-            },
-          ],
-        }),
-        options,
-      );
-
-      const text = extractTextContent(response);
-      if (!text) {
-        return fallbackReview("安全性判定モデルから空の応答が返されました。");
-      }
-
-      return parseSafetyReview(text);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      return fallbackReview(`安全性判定モデルの呼び出しに失敗しました: ${message}`);
-    }
-  };
+    return validateSafetyReview(call.arguments);
+  } catch (error) {
+    return failedReview(error instanceof Error ? error.message : String(error));
+  }
 }
-
-export const reviewCommandSafety = createCommandSafetyReviewer(completeWithProvider);

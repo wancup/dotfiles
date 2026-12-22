@@ -1,13 +1,23 @@
-export type SafetyClassification = "safe" | "dangerous" | "unknown";
+import { type Static, Type } from "typebox";
+import { Check } from "typebox/value";
 
-export type SafetyReview = {
-  classification: SafetyClassification;
-  commandDescription: string;
-  classificationReason: string;
-};
+export const SafetyReviewSchema = Type.Object(
+  {
+    classification: Type.Enum(["safe", "dangerous", "unknown"], { type: "string" }),
+    commandDescription: Type.String({
+      description: "コマンド自体が何をするかを日本語で簡潔に説明する。分類理由は含めない。",
+    }),
+    classificationReason: Type.String({
+      description: "この分類にした判断根拠を日本語で簡潔に説明する。コマンド説明は繰り返さない。",
+    }),
+  },
+  { additionalProperties: false },
+);
+
+export type SafetyReview = Static<typeof SafetyReviewSchema>;
 
 export const DEFAULT_UNKNOWN_COMMAND_DESCRIPTION = "コマンドの動作内容を確認できませんでした。";
-export const DEFAULT_UNKNOWN_CLASSIFICATION_REASON = "AIによる安全性判定結果を解析できませんでした。";
+const DEFAULT_UNKNOWN_CLASSIFICATION_REASON = "AIによる安全性判定結果を解析できませんでした。";
 
 export function fallbackReview(classificationReason: string): SafetyReview {
   return {
@@ -17,64 +27,16 @@ export function fallbackReview(classificationReason: string): SafetyReview {
   };
 }
 
-function extractJsonCandidate(text: string): string {
-  const codeFenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (codeFenceMatch?.[1]) {
-    return codeFenceMatch[1].trim();
-  }
-
-  const firstBrace = text.indexOf("{");
-  const lastBrace = text.lastIndexOf("}");
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    return text.slice(firstBrace, lastBrace + 1);
-  }
-
-  return text.trim();
-}
-
-function normalizeClassification(value: unknown): SafetyClassification {
-  if (typeof value !== "string") return "unknown";
-
-  switch (value.trim().toLowerCase()) {
-    case "safe":
-    case "安全":
-      return "safe";
-    case "dangerous":
-    case "danger":
-    case "unsafe":
-    case "危険":
-      return "dangerous";
-    case "unknown":
-    case "不明":
-      return "unknown";
-    default:
-      return "unknown";
-  }
-}
-
-function extractRequiredString(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-export function parseSafetyReview(text: string): SafetyReview {
-  try {
-    const parsed = JSON.parse(extractJsonCandidate(text)) as Record<string, unknown>;
-    const commandDescription = extractRequiredString(parsed.commandDescription);
-    const classificationReason = extractRequiredString(parsed.classificationReason);
-
-    if (!commandDescription || !classificationReason) {
-      return fallbackReview(DEFAULT_UNKNOWN_CLASSIFICATION_REASON);
-    }
-
-    return {
-      classification: normalizeClassification(parsed.classification),
-      commandDescription,
-      classificationReason,
-    };
-  } catch {
+export function validateSafetyReview(value: unknown): SafetyReview {
+  if (!Check(SafetyReviewSchema, value)) {
     return fallbackReview(DEFAULT_UNKNOWN_CLASSIFICATION_REASON);
   }
+
+  const commandDescription = value.commandDescription.trim();
+  const classificationReason = value.classificationReason.trim();
+  if (!commandDescription || !classificationReason) {
+    return fallbackReview(DEFAULT_UNKNOWN_CLASSIFICATION_REASON);
+  }
+
+  return { classification: value.classification, commandDescription, classificationReason };
 }

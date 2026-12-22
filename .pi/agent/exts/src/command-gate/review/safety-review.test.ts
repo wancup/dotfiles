@@ -1,68 +1,44 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { fallbackReview, parseSafetyReview } from "./safety-review.ts";
+import { fallbackReview, validateSafetyReview } from "./safety-review.ts";
 
-describe("parseSafetyReview", () => {
-  it("JSONのsafe判定、コマンド説明、分類根拠をパースする", () => {
-    assert.deepEqual(
-      parseSafetyReview(
-        "{\"classification\":\"safe\",\"commandDescription\":\"ファイル一覧を表示します。\",\"classificationReason\":\"読み取り専用の操作です。\"}",
-      ),
-      {
-        classification: "safe",
-        commandDescription: "ファイル一覧を表示します。",
-        classificationReason: "読み取り専用の操作です。",
-      },
-    );
-  });
-
-  it("コードフェンス内のJSONもパースする", () => {
-    assert.deepEqual(
-      parseSafetyReview(
-        "```json\n{\"classification\":\"dangerous\",\"commandDescription\":\"ファイルを削除します。\",\"classificationReason\":\"削除操作を含むため危険です。\"}\n```",
-      ),
-      {
-        classification: "dangerous",
-        commandDescription: "ファイルを削除します。",
-        classificationReason: "削除操作を含むため危険です。",
-      },
-    );
-  });
-
-  it("旧形式のdescriptionだけではunknownを返す", () => {
-    const result = parseSafetyReview("{\"classification\":\"safe\",\"description\":\"ファイル一覧を表示します。\"}");
-
-    assert.equal(result.classification, "unknown");
-    assert.ok(result.commandDescription.length > 0);
-    assert.ok(result.classificationReason.length > 0);
-  });
-
-  it("未知または廃止したclassificationはunknownに正規化する", () => {
-    for (const classification of ["maybe", "caution", "warning", "warn", "注意"]) {
+describe("validateSafetyReview", () => {
+  for (const classification of ["safe", "dangerous", "unknown"]) {
+    it(`${classification}の判定を保持し、説明の前後の空白を除く`, () => {
       assert.deepEqual(
-        parseSafetyReview(
-          JSON.stringify({
-            classification,
-            commandDescription: "内容を確認します。",
-            classificationReason: "判断できません。",
-          }),
-        ),
+        validateSafetyReview({
+          classification,
+          commandDescription: " コマンドの説明です。 ",
+          classificationReason: "分類の根拠です。\n",
+        }),
         {
-          classification: "unknown",
-          commandDescription: "内容を確認します。",
-          classificationReason: "判断できません。",
+          classification,
+          commandDescription: "コマンドの説明です。",
+          classificationReason: "分類の根拠です。",
         },
-        classification,
       );
-    }
-  });
+    });
+  }
 
-  it("不正なJSONはunknownを返す", () => {
-    const result = parseSafetyReview("not json");
-    assert.equal(result.classification, "unknown");
-    assert.ok(result.commandDescription.length > 0);
-    assert.ok(result.classificationReason.length > 0);
-  });
+  const valid = {
+    classification: "safe",
+    commandDescription: "ファイル一覧を表示します。",
+    classificationReason: "読み取り専用の操作です。",
+  };
+  const invalidReviews = [
+    ["分類ラベルが定義外", { ...valid, classification: "安全" }],
+    ["必須の説明が欠落", { classification: "safe", classificationReason: "読み取り専用の操作です。" }],
+    ["分類根拠が文字列ではない", { ...valid, classificationReason: true }],
+    ["定義外のフィールドがある", { ...valid, extra: true }],
+    ["コマンド説明が空白だけ", { ...valid, commandDescription: " \n" }],
+    ["分類根拠が空文字列", { ...valid, classificationReason: "" }],
+  ] as const;
+
+  for (const [testName, value] of invalidReviews) {
+    it(`${testName}なら判定結果を破棄する`, () => {
+      assert.deepEqual(validateSafetyReview(value), fallbackReview("AIによる安全性判定結果を解析できませんでした。"));
+    });
+  }
 });
 
 describe("fallbackReview", () => {
