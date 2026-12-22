@@ -191,23 +191,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/betterleaks/betterleaks/v1.10.1/betterleaks_1.10.1_darwin_arm64.tar.gz",
-      "checksum": "CA91EB3B006F15478411F235B5E2712FB15CEA74F6701EBADC2364EFE0AF1403",
+      "id": "github_release/github.com/betterleaks/betterleaks/v2.0.2/betterleaks_2.0.2_darwin_arm64.tar.gz",
+      "checksum": "CC5D5729F1E36EA7646854A19CF48257F56B4905AF91410991144CF71D8FFB89",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/betterleaks/betterleaks/v1.10.1/betterleaks_1.10.1_darwin_x64.tar.gz",
-      "checksum": "1AE2E3885D161918D8AD2E911E205E73F0D9FFBA52C85B38126586C52D355EF4",
+      "id": "github_release/github.com/betterleaks/betterleaks/v2.0.2/betterleaks_2.0.2_darwin_x64.tar.gz",
+      "checksum": "4D011B4E30F569199E475104B4B0020826BD37E17ABD9937B62FCDE5324CDFC2",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/betterleaks/betterleaks/v1.10.1/betterleaks_1.10.1_linux_arm64.tar.gz",
-      "checksum": "62A63199F9F61A6B5E5A6F58F048493DB20FBC8C770014F4D903A4D97886E1BF",
+      "id": "github_release/github.com/betterleaks/betterleaks/v2.0.2/betterleaks_2.0.2_linux_arm64.tar.gz",
+      "checksum": "7176FC928C202E9073CAEBE390F36F69E868405752D9FA97FC09271F7F5149F3",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/betterleaks/betterleaks/v1.10.1/betterleaks_1.10.1_linux_x64.tar.gz",
-      "checksum": "C174B42D7AA60CAF58C0C3E555C0E4BED01FE6B0D99A412BCE777B5AF4CE913E",
+      "id": "github_release/github.com/betterleaks/betterleaks/v2.0.2/betterleaks_2.0.2_linux_x64.tar.gz",
+      "checksum": "881659245B702FB12B56EBC7FEAAC00BE47DB328E532804F7CC4EBD59C1CA68A",
       "algorithm": "sha256"
     },
     {
