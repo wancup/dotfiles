@@ -33,7 +33,7 @@ packages:
   - name: watchexec/watchexec@v2.9.1
   - name: zaghaghi/openapi-tui@0.10.2
   - name: dprint/dprint@0.67.1
-  - name: astral-sh/ruff@0.17.7
+  - name: astral-sh/ruff@0.17.8
   - name: hadolint/hadolint@v2.16.1
   - name: sharkdp/hexyl@v0.17.0
   - name: lsd-rs/lsd@v1.2.0
