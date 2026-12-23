@@ -131,23 +131,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ruff/0.17.7/ruff-aarch64-apple-darwin.tar.gz",
-      "checksum": "85EEAF4BEBEC0A151E030F923096612A2A4EB6B55C676A8842F407AD2FAC5CCF",
+      "id": "github_release/github.com/astral-sh/ruff/0.17.8/ruff-aarch64-apple-darwin.tar.gz",
+      "checksum": "4A03725C823DAA642E533DB3A50B8D76B11149626EC39B0BCC1AD4B356704F5B",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ruff/0.17.7/ruff-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "884BFA9E9B31A667AE92354A9ED8726DB026202DD7E4ACC8796C705C288793E9",
+      "id": "github_release/github.com/astral-sh/ruff/0.17.8/ruff-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "4C2F3C40D424E66FB888FAD9B4FDAE1F08459F45DDD09BB5B517CBDEAC41E2AA",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ruff/0.17.7/ruff-x86_64-apple-darwin.tar.gz",
-      "checksum": "BC02F80AFC48D0FF3D07C1EAB066901F5119283EDA815A315AC0C6CFBFB604A3",
+      "id": "github_release/github.com/astral-sh/ruff/0.17.8/ruff-x86_64-apple-darwin.tar.gz",
+      "checksum": "5E195932481573E33FF329A081BF115D0F6AA551D81375810E6A23DCDEDF6FB4",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/astral-sh/ruff/0.17.7/ruff-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "F1BE1196D663CA7CB4809FDB9FA1739987E6B4BDE5A34B3B699D489199CDC212",
+      "id": "github_release/github.com/astral-sh/ruff/0.17.8/ruff-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "FDD7FAC9AC7658DB5C045C6683438E08E3F524F9BAD68ED7E898B96E3915B96E",
       "algorithm": "sha256"
     },
     {
