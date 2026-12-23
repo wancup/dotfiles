@@ -7,8 +7,8 @@
     "ollama/gemma4:26b",
     "ollama/gemma4:e4b",
     "openai-codex/gpt-6-luna",
-    "openai-codex/gpt-6.2-astra",
-    "openai-codex/gpt-6.2-sol"
+    "openai-codex/gpt-6.2-sol",
+    "openai-codex/gpt-6.3-astra"
   ],
   "quietStartup": true,
   "packages": [],
