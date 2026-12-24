@@ -24,6 +24,8 @@ function dev-msb -d 'Open a shell or run a command in the current project Micros
 
         set -l vm_dotfiles /mnt/dev-msb/dotfiles
         set -l create_options --name "$name" \
+            --cpus 4 \
+            --memory 12G \
             --pull never \
             --idle-timeout 60m \
             --quiet \
