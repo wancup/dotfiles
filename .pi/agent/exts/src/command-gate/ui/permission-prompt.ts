@@ -15,7 +15,11 @@ export function resolveTerminalColumns(
   return 80;
 }
 
-export function classificationLabel(classification: SafetyReview["classification"]): string {
+export type PermissionReview = Omit<SafetyReview, "classification"> & {
+  classification: SafetyReview["classification"] | "ask";
+};
+
+export function classificationLabel(classification: PermissionReview["classification"]): string {
   switch (classification) {
     case "safe":
       return "安全";
@@ -23,17 +27,19 @@ export function classificationLabel(classification: SafetyReview["classification
       return "危険";
     case "unknown":
       return "不明";
+    case "ask":
+      return "要確認";
   }
 }
 
-export function formatSafetyReviewDetails(review: SafetyReview): string {
+export function formatSafetyReviewDetails(review: PermissionReview): string {
   return [
     `コマンドの説明: ${review.commandDescription}`,
     `分類の根拠: ${review.classificationReason}`,
   ].join("\n");
 }
 
-function formatPermissionPrompt(command: string, review: SafetyReview): string {
+function formatPermissionPrompt(command: string, review: PermissionReview): string {
   return [
     "以下のコマンドを実行しようとしています:",
     "",
@@ -50,7 +56,7 @@ function formatPermissionPrompt(command: string, review: SafetyReview): string {
 
 export function buildPermissionPrompt(
   command: string,
-  review: SafetyReview,
+  review: PermissionReview,
   columns: number,
 ): string {
   const commandRows = new Text(command, 0, 0).render(Math.max(1, columns - 2));

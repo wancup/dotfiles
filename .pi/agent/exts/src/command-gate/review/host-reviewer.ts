@@ -1,14 +1,9 @@
-import { hasApi, type OpenAICodexResponsesOptions, type Tool } from "@earendil-works/pi-ai";
+import type { Tool } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { createReviewRequest, type SafetyReviewContext } from "./review-model.ts";
 import { fallbackReview, type SafetyReview, SafetyReviewSchema, validateSafetyReview } from "./safety-review.ts";
 
-export const SAFETY_MODEL_PROVIDER = "openai-codex";
-export const SAFETY_MODEL_ID = "gpt-6-luna";
-export const SAFETY_MODEL_API = "openai-codex-responses";
-
-type SafetyReviewContext = Pick<ExtensionContext, "cwd" | "signal" | "isProjectTrusted"> & {
-  modelRegistry: Pick<ExtensionContext["modelRegistry"], "find" | "complete">;
-};
+type HostReviewContext = SafetyReviewContext & Pick<ExtensionContext, "isProjectTrusted">;
 
 const safetyReviewTool = {
   name: "report_safety_review",
@@ -47,18 +42,7 @@ function formatDefaultAllowedCommands(): string[] {
   ];
 }
 
-function formatMicrosandboxGuidance(): string[] {
-  if (process.env.PI_EXECUTION_ENV !== "microsandbox") return [];
-
-  return [
-    "実行環境: MicrosandboxのVM内",
-    "- 対象と影響がVM内に閉じると判断でき、一時ファイル、キャッシュ、生成物だけを作成・更新・削除する操作は、CWD外であっても、ほかに安全性の懸念がなければsafeに分類する",
-    "- プロジェクト、設定、Gitの管理領域などはホストからマウントされている場合がある。VM内という理由だけで、共有データの破壊的な変更、秘密情報の取り扱い、外部サービスへの変更をsafeにしない。安全性に関わる影響が不明な場合はunknownに分類する",
-    "",
-  ];
-}
-
-export function buildSafetyReviewPrompt(
+export function buildHostReviewPrompt(
   command: string,
   cwd: string,
   isProjectTrusted: boolean,
@@ -91,7 +75,6 @@ export function buildSafetyReviewPrompt(
     "一時ディレクトリへの書き込み:",
     "- `/tmp/`またはCWD直下の`.__tmp/`におけるファイルやディレクトリの作成、書き込み、上書きは、ほかに危険な操作を含まない限りsafeに分類する",
     "",
-    ...formatMicrosandboxGuidance(),
     `判定結果は${safetyReviewTool.name}を1回だけ呼び出して返してください。`,
     "",
     `CWD: ${cwd}`,
@@ -101,62 +84,14 @@ export function buildSafetyReviewPrompt(
   ].join("\n");
 }
 
-function failedReview(reason: string): SafetyReview {
-  return fallbackReview(`安全性判定モデルの呼び出しに失敗しました: ${reason}`);
-}
+const HOST_OPTIONS = { maxTokens: 800, timeoutMs: 30_000, reasoningEffort: "low" } as const;
 
-export async function reviewCommandSafety(command: string, ctx: SafetyReviewContext): Promise<SafetyReview> {
-  const model = ctx.modelRegistry.find(SAFETY_MODEL_PROVIDER, SAFETY_MODEL_ID);
-  if (!model) {
-    return fallbackReview(`安全性判定モデル ${SAFETY_MODEL_PROVIDER}/${SAFETY_MODEL_ID} が見つかりませんでした。`);
-  }
-
-  if (!hasApi(model, SAFETY_MODEL_API)) {
-    return fallbackReview(
-      `安全性判定モデル ${SAFETY_MODEL_PROVIDER}/${SAFETY_MODEL_ID} のAPIが${SAFETY_MODEL_API}ではありませんでした: ${model.api}`,
-    );
-  }
-
+export async function reviewHostCommand(command: string, ctx: HostReviewContext): Promise<SafetyReview> {
   try {
-    const options: OpenAICodexResponsesOptions = {
-      maxTokens: 800,
-      timeoutMs: 30_000,
-      reasoningEffort: "low",
-      toolChoice: "required",
-    };
-    if (ctx.signal) options.signal = ctx.signal;
-
-    const prompt = buildSafetyReviewPrompt(command, ctx.cwd, ctx.isProjectTrusted());
-    const response = await ctx.modelRegistry.complete(
-      model,
-      {
-        tools: [safetyReviewTool],
-        messages: [
-          {
-            role: "user",
-            content: [{ type: "text", text: prompt }],
-            timestamp: Date.now(),
-          },
-        ],
-      },
-      options,
-    );
-
-    if (response.stopReason === "error") {
-      return failedReview(response.errorMessage ?? "原因不明");
-    }
-
-    const calls = response.content.filter((content) => content.type === "toolCall");
-    const [call] = calls;
-    if (
-      response.stopReason !== "toolUse" || calls.length !== 1 || call?.name !== safetyReviewTool.name
-      || call.namespace !== undefined || call.argumentsError !== undefined
-    ) {
-      return fallbackReview("安全性判定モデルから有効な判定を1件取得できませんでした。");
-    }
-
-    return validateSafetyReview(call.arguments);
+    const prompt = buildHostReviewPrompt(command, ctx.cwd, ctx.isProjectTrusted());
+    const request = createReviewRequest(ctx, prompt);
+    return validateSafetyReview(await request(safetyReviewTool, HOST_OPTIONS));
   } catch (error) {
-    return failedReview(error instanceof Error ? error.message : String(error));
+    return fallbackReview(`安全性判定に失敗しました: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
