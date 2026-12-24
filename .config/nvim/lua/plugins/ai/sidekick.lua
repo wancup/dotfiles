@@ -6,6 +6,24 @@ return {
 	dependencies = {
 		"nvim-telescope/telescope.nvim",
 	},
+	init = function()
+		local prefix = "\x1b]1337;SetUserVar=PI_MSB_STATUS="
+		local waiting = prefix .. vim.base64.encode("waiting")
+		local finish = prefix .. vim.base64.encode("finish")
+
+		vim.api.nvim_create_autocmd("TermRequest", {
+			group = vim.api.nvim_create_augroup("SidekickPiStatus", { clear = true }),
+			desc = "Forward dev-msb-pi status notifications to WezTerm",
+			callback = function(event)
+				local tool = vim.b[event.buf].sidekick_cli
+				local sequence = event.data.sequence
+				if tool and tool.name == "dev-msb-pi" and (sequence == waiting or sequence == finish) then
+					-- TermRequest omits the OSC terminator.
+					vim.api.nvim_ui_send(sequence .. "\x07")
+				end
+			end,
+		})
+	end,
 	keys = {
 		{
 			"<tab>",
