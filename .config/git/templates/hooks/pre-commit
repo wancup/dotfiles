@@ -1,5 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
 set -o errexit -o nounset -o pipefail
 
 echo "[INFO: pre-commit] Run betterleaks"
-betterleaks git --pre-commit --redact --staged --verbose
+git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+  betterleaks stdin --git-diff --redact
