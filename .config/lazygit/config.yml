@@ -27,7 +27,7 @@ git:
     {{branchName}} --"
   overrideGpg: true
 update:
-  mode: never
+  method: never
 promptToReturnFromSubprocess: false
 os:
   editPreset: "nvim-remote"
