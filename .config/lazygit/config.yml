@@ -17,14 +17,17 @@ git:
   diffRenderers:
     - colorArg: always
       command: delta --dark --paging=never
-  branchLogCmd: "git log \
-    --graph \
-    --color=always \
-    --abbrev-commit \
-    --decorate \
-    --date=iso-strict \
-    --pretty=format:\"%C(auto)%H %d%nAuthor(%ad): %an <%ae>%nCommit(%cd): %cn <%ce>%n%n%w(0,4,4)%B%n\" \
-    {{branchName}} --"
+  branchLogs:
+    - customLogCommand: >-
+        git log
+        --graph
+        --color=always
+        --abbrev-commit
+        --decorate
+        --date=iso-strict
+        --pretty=format:"%C(auto)%H %d%nAuthor(%ad): %an <%ae>%nCommit(%cd): %cn <%ce>%n%n%w(0,4,4)%B%n"
+        {{branchName}} --
+    - {}
   overrideGpg: true
 update:
   method: never
