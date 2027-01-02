@@ -336,23 +336,23 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/hadolint/hadolint/v2.16.1/hadolint-linux-arm64",
-      "checksum": "1456DE767EFF1CDD566A4A2F73D600F98D9F7AF7E010212DE98B40A02E02802E",
+      "id": "github_release/github.com/hadolint/hadolint/v2.18.0/hadolint-linux-arm64",
+      "checksum": "61F3C19CECBC4F68966210E2AF62ADD08648B7D321EF60E92F3710B8834CCE3F",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/hadolint/hadolint/v2.16.1/hadolint-linux-x86_64",
-      "checksum": "A61D39D96E6567F80066A978F37374116392EBAE7024F1E09130EB1C96402244",
+      "id": "github_release/github.com/hadolint/hadolint/v2.18.0/hadolint-linux-x86_64",
+      "checksum": "5B4C1223C8490760AC79CC6993233A265C6F939EBD76C6ABE86B4780B4753C68",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/hadolint/hadolint/v2.16.1/hadolint-macos-arm64",
-      "checksum": "9C04539BD0EB6306B07BB42431013DDC2099F3D3E2363449DF11709008D61712",
+      "id": "github_release/github.com/hadolint/hadolint/v2.18.0/hadolint-macos-arm64",
+      "checksum": "0B79DED0A6621E0B5D2B03C793DFC7E3112EC6EC56E63505AA9AD16A5EB38BB1",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/hadolint/hadolint/v2.16.1/hadolint-macos-x86_64",
-      "checksum": "A92FE0BFEFE1D4AA5082C54AD051F1E9C8B5B21F0A9CFA475867EE1CD5882672",
+      "id": "github_release/github.com/hadolint/hadolint/v2.18.0/hadolint-macos-x86_64",
+      "checksum": "0C7465C4B661BF40D195CD673B9746DB4C4DDDB74F259FF6856AF86453D135E6",
       "algorithm": "sha256"
     },
     {
