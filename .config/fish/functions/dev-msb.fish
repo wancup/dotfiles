@@ -38,6 +38,8 @@ function dev-msb -d 'Open a shell or run a command in the current project Micros
             set -l git_dir (command git rev-parse --path-format=absolute --git-common-dir); or return $status
             set -a create_options --mount-dir "$git_dir:$git_dir:rw"
         end
+        set -l node_modules_options (__dev_msb_node_modules_mount_options "$root"); or return $status
+        set -a create_options $node_modules_options
         set -l gh_token (__dev_msb_gh_token); or return $status
         GH_TOKEN="$gh_token" command msb --local create $create_options "$image"; or return $status
         __dev_msb_start_signing_relay "$name" "$vm_signing_socket" "$signing_port"; or return $status
@@ -62,6 +64,17 @@ function dev-msb -d 'Open a shell or run a command in the current project Micros
         set -a exec_options --env "TERM=$TERM"
     end
     command msb --local exec $exec_options $io_mode "$name" -- $argv
+end
+
+function __dev_msb_node_modules_mount_options --argument-names root
+    # Keep host and VM installs from sharing incompatible native binaries.
+    command find "$root" \( -name .git -o -name node_modules \) -prune -o -name package.json -print0 |
+        while read --null --local package_file
+            test -f "$package_file"; or continue
+            set -l package_dir (path dirname -- "$package_file")
+            printf '%s\0' --mount-owned "$package_dir/node_modules"
+        end | string split0
+    return $pipestatus[1]
 end
 
 function __dev_msb_prepare_signing_agent --argument-names signing_socket
